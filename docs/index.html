@@ -1031,7 +1031,7 @@ class Pack extends Battle{
 }
 
 // 미리보기와 실제 공격에서 같은 속성 보정 및 피해 공식을 쓴다.
-function combo22(b,a,u){const prev=u.mark22;if(!prev||b.round-prev.round>2||prev.element===a)return '';return ({'물/전기':'감전','물/얼음':'빙결','불/바람':'화염 확산','불/얼음':'열충격','빛/어둠':'마력 충돌','물/자연':'재생'})[[prev.element,a].sort().join('/')]||''}
+function combo22(b,a,u){const prev=u.mark22;if(!prev||b.round-prev.round>2||prev.element===a)return '';return ({'물/전기':'감전','물/얼음':'빙결','바람/불':'화염 확산','불/얼음':'열충격','빛/어둠':'마력 충돌','물/자연':'재생'})[[prev.element,a].sort().join('/')]||''}
 function spellPower(b,s,u,crit=false){s=adjusted(b.p,s);
  const element=affinity(elementOf(b.p,s),foeElement(u));
  const surprise=b.round===1&&b.ambush==='player'&&!s.castTurns?CFG.ambushBoost:1;
