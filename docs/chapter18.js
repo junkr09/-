@@ -1,16 +1,17 @@
 // 1장 전투 편성. 스프라이트 순서는 도감 시트와 같다.
 const art18='green fire ice storm knife archer shield hex king axe guard hunter shaman rage chief knight blade bonebow sentinel necro ghost lich'.split(' ')
 const sheet18=new Image()
-sheet18.src='assets/atlas18.png'
+sheet18.src='assets/atlas18.png?v=216'
 function draw18(c,u){
  if(u.depth)return sprite20(c,u.depth)
  const index=art18.indexOf(['chief','knight'].includes(u.elite)?u.elite:u.kind)
  if(index<0)return (u.race?soldier:blob)(c,u)
  function paint(){
   const size=144 // 원본 시트는 일반 몬스터와 보스 모두 144px 정사각형
-  c.width=c.height=size
+  c.width=c.height=size+8
   const col=index%5,row=Math.floor(index/5)
-  c.getContext('2d').drawImage(sheet18,col*size,row*size,size,size,0,0,size,size)
+  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false
+  ctx.drawImage(sheet18,col*size,row*size,size,size,4,4,size,size)
   if(u.phase===2)c.style.filter='drop-shadow(0 0 5px #ff375a) brightness(1.18)'
  }
  if(sheet18.naturalWidth)paint()
