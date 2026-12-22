@@ -188,7 +188,7 @@ function move20(b,u){
 }
 
 // 한 전투에 한 번 정해지는 난이도. 승패 기록은 사용하지 않는다.
-const heartHP20=[798,2240,4200,7400,10850]
+const heartHP20=[1050,2580,4900,8550,12500]
 function strike20(stage,actor,e,target){
  const u=e.units[e.id-1]
  if(!u||!actor)return

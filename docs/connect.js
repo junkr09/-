@@ -34,7 +34,7 @@ function account(u){
 async function open(){
  if(busy)return
  d.showModal();tell('');account(user)
- el('ctx').textContent='v20.0 · '+(p?.floor||1)+'층 · '+(drill||preview?'연습':battle?'전투':'탐험')
+ el('ctx').textContent='v21.0 · '+(p?.floor||1)+'층 · '+(drill||preview?'연습':battle?'전투':'탐험')
  if(!cfg.url||!cfg.key)return
  busy=true
  try{
