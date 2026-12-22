@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101422"><title>심연의 동행자 · v30-dev.1</title><meta property="og:title" content="심연의 동행자"><meta name="description" content="동료를 모아 지하 100층에 도전하는 턴제 픽셀 RPG"><meta property="og:description" content="동료를 모아 지하 100층에 도전하는 턴제 픽셀 RPG"><meta name="apple-mobile-web-app-title" content="심연의 동행자"><style>*{box-sizing:border-box}body{margin:0;background:#101422;color:#eee7dc;font:14px system-ui,sans-serif;touch-action:manipulation}#app{max-width:800px;margin:auto;padding:12px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #465069;padding-bottom:9px}h1{font-size:20px;margin:0}small,.hint{font-size:12px;color:#acb6c9}button{cursor:pointer;min-height:43px;background:#394966;color:#fff;border:1px solid #7486aa;border-radius:8px;font-size:14px;font-weight:600;padding:8px}button:disabled{opacity:.4;cursor:default}button:active{background:#63799b}#stats{display:flex;gap:8px 16px;flex-wrap:wrap;padding:10px 0;font-size:12px}.statLine{min-width:130px;flex:1}.bar,.unitBar{height:8px;background:#344156;border-radius:10px;overflow:hidden;margin-top:4px}.bar i,.unitBar i{display:block;height:100%}.red{background:#e66d73}.blue{background:#64a3f4}#message{padding:10px;background:#1b263a;border-radius:8px;margin-bottom:10px;min-height:40px;color:#f5d38a}.scene{background:#1c2639;border:1px solid #56617d;border-radius:12px;padding:12px;margin-bottom:10px}.sectionTitle{font-size:17px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.sectionTitle small{font-weight:400}.hidden{display:none!important}#map{width:100%;min-height:330px;background:radial-gradient(ellipse at center,#29304b,#101522);border:1px solid #3e4c67;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:10px}.mapSvg{width:100%;max-height:510px;min-height:280px;overflow:visible}.roomNode.accessible:hover rect{stroke:#fff3bc;stroke-width:4}.legend{text-align:center;color:#c7cfdd;font-size:12px;padding:12px 0}.mapActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.arena{height:clamp(360px,65vw,520px);background:#151c2b url('assets/cave.webp') center/cover no-repeat;position:relative;border-radius:10px;overflow:hidden;border:2px solid #65708c;image-rendering:pixelated}.enemyUnit{position:absolute;top:13%;left:50%;transform:translateX(-50%);width:35%;min-width:110px;display:flex;align-items:center;flex-direction:column;text-align:center;text-shadow:1px 2px 2px #000;font-weight:bold}.enemyUnit img{width:clamp(70px,16vw,125px);image-rendering:pixelated;filter:drop-shadow(0 8px 3px #0007)}.unitBar{width:100%;max-width:155px;margin:6px 0}.unitBar i{background:#61d777}.heroUnit{position:absolute;bottom:9%;left:48%;display:flex;align-items:center;gap:4px;flex-direction:column;text-shadow:1px 2px 2px #000;font-weight:bold}.heroUnit img{height:clamp(120px,24vw,190px);max-width:145px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 7px 4px #0008)}.heroLabel{font-size:12px;background:#182237bb;padding:4px 8px;border-radius:7px;white-space:nowrap}.heroLabel span{display:block;font-size:11px}.battleText{padding:12px;background:#2a3952;margin:9px 0;border-radius:8px;min-height:44px}.menuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#battleMenu p{line-height:1.7;color:#e4dfd6}.chestArt{text-align:center;font-size:95px;color:#c9a45b;padding:40px 0;text-shadow:0 0 25px #bd854c}.characterPreview{display:flex;align-items:center;gap:20px;background:#121b2b;border-radius:9px;padding:12px;margin-bottom:10px}.characterPreview img{height:165px;width:110px;object-fit:contain;image-rendering:pixelated}.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.slot{font-size:11px;overflow-wrap:anywhere;min-height:65px;background:#303d56}.slot.selected{outline:3px solid #f3ca70}.transition{position:fixed;inset:0;background:#020305;opacity:0;z-index:20;pointer-events:all;transition:opacity .3s}.transition.fade{opacity:1}.transition.flash{background:#f0f5ff;opacity:.75;transition:opacity .18s}#clearScreen{position:fixed;inset:0;background:#101622f5;z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}#clearScreen button{padding:8px 30px}.bounce{animation:slimeIntro 1.4s ease-out}@keyframes slimeIntro{0%{transform:translateY(-90px) scale(.7);opacity:0}35%{transform:translateY(0) scale(1.2,.75);opacity:1}55%{transform:translateY(-35px) scale(.85,1.2)}78%{transform:translateY(0) scale(1.3,.8)}100%{transform:translateY(0) scale(1)}}@media(max-width:480px){#app{padding:7px}.scene{padding:8px}.sectionTitle{font-size:15px}.heroUnit{left:42%}.heroLabel{font-size:11px}.arena{height:390px}}
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101422"><title>심연의 동행자 · v30-dev.2</title><meta property="og:title" content="심연의 동행자"><meta name="description" content="동료를 모아 지하 100층에 도전하는 턴제 픽셀 RPG"><meta property="og:description" content="동료를 모아 지하 100층에 도전하는 턴제 픽셀 RPG"><meta name="apple-mobile-web-app-title" content="심연의 동행자"><style>*{box-sizing:border-box}body{margin:0;background:#101422;color:#eee7dc;font:14px system-ui,sans-serif;touch-action:manipulation}#app{max-width:800px;margin:auto;padding:12px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #465069;padding-bottom:9px}h1{font-size:20px;margin:0}small,.hint{font-size:12px;color:#acb6c9}button{cursor:pointer;min-height:43px;background:#394966;color:#fff;border:1px solid #7486aa;border-radius:8px;font-size:14px;font-weight:600;padding:8px}button:disabled{opacity:.4;cursor:default}button:active{background:#63799b}#stats{display:flex;gap:8px 16px;flex-wrap:wrap;padding:10px 0;font-size:12px}.statLine{min-width:130px;flex:1}.bar,.unitBar{height:8px;background:#344156;border-radius:10px;overflow:hidden;margin-top:4px}.bar i,.unitBar i{display:block;height:100%}.red{background:#e66d73}.blue{background:#64a3f4}#message{padding:10px;background:#1b263a;border-radius:8px;margin-bottom:10px;min-height:40px;color:#f5d38a}.scene{background:#1c2639;border:1px solid #56617d;border-radius:12px;padding:12px;margin-bottom:10px}.sectionTitle{font-size:17px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.sectionTitle small{font-weight:400}.hidden{display:none!important}#map{width:100%;min-height:330px;background:radial-gradient(ellipse at center,#29304b,#101522);border:1px solid #3e4c67;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:10px}.mapSvg{width:100%;max-height:510px;min-height:280px;overflow:visible}.roomNode.accessible:hover rect{stroke:#fff3bc;stroke-width:4}.legend{text-align:center;color:#c7cfdd;font-size:12px;padding:12px 0}.mapActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.arena{height:clamp(360px,65vw,520px);background:#151c2b url('assets/cave.webp') center/cover no-repeat;position:relative;border-radius:10px;overflow:hidden;border:2px solid #65708c;image-rendering:pixelated}.enemyUnit{position:absolute;top:13%;left:50%;transform:translateX(-50%);width:35%;min-width:110px;display:flex;align-items:center;flex-direction:column;text-align:center;text-shadow:1px 2px 2px #000;font-weight:bold}.enemyUnit img{width:clamp(70px,16vw,125px);image-rendering:pixelated;filter:drop-shadow(0 8px 3px #0007)}.unitBar{width:100%;max-width:155px;margin:6px 0}.unitBar i{background:#61d777}.heroUnit{position:absolute;bottom:9%;left:48%;display:flex;align-items:center;gap:4px;flex-direction:column;text-shadow:1px 2px 2px #000;font-weight:bold}.heroUnit img{height:clamp(120px,24vw,190px);max-width:145px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 7px 4px #0008)}.heroLabel{font-size:12px;background:#182237bb;padding:4px 8px;border-radius:7px;white-space:nowrap}.heroLabel span{display:block;font-size:11px}.battleText{padding:12px;background:#2a3952;margin:9px 0;border-radius:8px;min-height:44px}.menuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#battleMenu p{line-height:1.7;color:#e4dfd6}.chestArt{text-align:center;font-size:95px;color:#c9a45b;padding:40px 0;text-shadow:0 0 25px #bd854c}.characterPreview{display:flex;align-items:center;gap:20px;background:#121b2b;border-radius:9px;padding:12px;margin-bottom:10px}.characterPreview img{height:165px;width:110px;object-fit:contain;image-rendering:pixelated}.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.slot{font-size:11px;overflow-wrap:anywhere;min-height:65px;background:#303d56}.slot.selected{outline:3px solid #f3ca70}.transition{position:fixed;inset:0;background:#020305;opacity:0;z-index:20;pointer-events:all;transition:opacity .3s}.transition.fade{opacity:1}.transition.flash{background:#f0f5ff;opacity:.75;transition:opacity .18s}#clearScreen{position:fixed;inset:0;background:#101622f5;z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}#clearScreen button{padding:8px 30px}.bounce{animation:slimeIntro 1.4s ease-out}@keyframes slimeIntro{0%{transform:translateY(-90px) scale(.7);opacity:0}35%{transform:translateY(0) scale(1.2,.75);opacity:1}55%{transform:translateY(-35px) scale(.85,1.2)}78%{transform:translateY(0) scale(1.3,.8)}100%{transform:translateY(0) scale(1)}}@media(max-width:480px){#app{padding:7px}.scene{padding:8px}.sectionTitle{font-size:15px}.heroUnit{left:42%}.heroLabel{font-size:11px}.arena{height:390px}}
 
 /* v7 battle presentation */
 .arena{height:clamp(310px,53vw,450px)}.enemyUnit{left:77%;top:34%;width:28%;transform:translate(-50%,-50%)}.heroUnit{left:19%;bottom:17%;transform:translateX(-50%)}.heroUnit img{height:clamp(95px,20vw,155px)}.enemyUnit img{width:clamp(65px,14vw,110px)}
@@ -245,7 +245,24 @@ header nav button{min-width:60px}header h1,.sectionTitle{color:#ffe2a2}header{bo
 .fireArt b{position:absolute;left:46%;bottom:19%;width:8%;height:25%;z-index:2;background:linear-gradient(#ff4f18,#ffac32 60%,#fff9ac);clip-path:polygon(0 87%,9% 40%,29% 61%,55% 0,72% 60%,93% 32%,100% 90%,66% 100%,28% 100%);animation:flame16 .47s infinite alternate steps(3);transform-origin:bottom}
 @keyframes flame16{to{transform:scaleY(.78) skewX(-9deg)}}.road img{animation:walk16 .48s infinite alternate steps(3)}@keyframes walk16{to{margin-bottom:6px}}
 #exp16{display:flex;gap:5px;margin:8px 0}#exp16 button{flex:1;font-size:13px;padding:7px}
-.payrow{display:grid;grid-template-columns:44px 1fr auto;gap:4px;align-items:center;border-top:1px solid #544867;padding:7px 0}.payrow img{width:44px;image-rendering:pixelated}.payrow small{display:block;font-size:12px;color:#cec3ec}.payrow>small{grid-column:2/4}.payrow span{display:flex;align-items:center;color:#ffda89}.payrow b{min-width:42px;text-align:center}#story16 .payrow button{width:36px;padding:0;margin:0;text-align:center;font-size:20px}#story16 section strong{display:block;color:#ffd988;padding:8px 0}#story16.split{max-height:89vh;overflow:auto;top:0;bottom:0;box-sizing:border-box}html,body,#app{min-height:100vh;min-height:100dvh}#app{max-width:none;width:100%;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#home{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#tools{flex-wrap:wrap;gap:4px}#fullTip{flex-basis:100%;color:#ffdb93;line-height:1.6}#fullTip[hidden]{display:none}#fullToggle{font-size:13px} @media(min-width:800px) and (min-height:481px){#battleScene .arena{width:min(100%,108dvh);margin:auto;height:auto;aspect-ratio:16/9}}html:fullscreen,html:-webkit-full-screen{overflow:auto;background:#101422}@media(pointer:coarse){#app.fighting{padding-bottom:calc(86px + env(safe-area-inset-bottom))}#battleScene{scroll-margin-bottom:86px}}.drop canvas{object-fit:contain;max-width:100%}</style><link rel="stylesheet" href="company.css?v=260"><link rel="stylesheet" href="impact28.css?v=28"></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=28"></script><script src="world30.js?v=30dev1"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
+.payrow{display:grid;grid-template-columns:44px 1fr auto;gap:4px;align-items:center;border-top:1px solid #544867;padding:7px 0}.payrow img{width:44px;image-rendering:pixelated}.payrow small{display:block;font-size:12px;color:#cec3ec}.payrow>small{grid-column:2/4}.payrow span{display:flex;align-items:center;color:#ffda89}.payrow b{min-width:42px;text-align:center}#story16 .payrow button{width:36px;padding:0;margin:0;text-align:center;font-size:20px}#story16 section strong{display:block;color:#ffd988;padding:8px 0}#story16.split{max-height:89vh;overflow:auto;top:0;bottom:0;box-sizing:border-box}html,body,#app{min-height:100vh;min-height:100dvh}#app{max-width:none;width:100%;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#home{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#tools{flex-wrap:wrap;gap:4px}#fullTip{flex-basis:100%;color:#ffdb93;line-height:1.6}#fullTip[hidden]{display:none}#fullToggle{font-size:13px} @media(min-width:800px) and (min-height:481px){#battleScene .arena{width:min(100%,108dvh);margin:auto;height:auto;aspect-ratio:16/9}}html:fullscreen,html:-webkit-full-screen{overflow:auto;background:#101422}@media(pointer:coarse){#app.fighting{padding-bottom:calc(86px + env(safe-area-inset-bottom))}#battleScene{scroll-margin-bottom:86px}}.drop canvas{object-fit:contain;max-width:100%}</style><link rel="stylesheet" href="company.css?v=260"><link rel="stylesheet" href="impact28.css?v=28"><style>
+.scene30{position:relative;overflow:hidden;margin:8px auto;border:2px solid #94704a;border-radius:6px}
+.scene30 canvas{display:block;width:100%;image-rendering:pixelated}
+.scene30 img{position:absolute;bottom:7%;width:19%;transform:translateX(-50%);image-rendering:pixelated;animation:walk30 4.6s steps(5) infinite alternate}
+@keyframes walk30{0%,25%{translate:-9% 0}65%,100%{translate:10% -3%}}
+.guide30{display:block;margin:auto;width:110px;image-rendering:pixelated;filter:grayscale(1) contrast(1.3)}
+#fighter[data-state30]:not([data-state30=""])::after{content:attr(data-state30);position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#241b39ed;color:#ffdf8b;font-size:12px;white-space:nowrap;padding:2px 5px}
+#fighter[data-state30*="화상"] canvas{filter:drop-shadow(0 0 6px #ff642d)}
+#fighter[data-state30*="둔화"] canvas{filter:drop-shadow(0 0 6px #8cdeff)}
+@media(prefers-reduced-motion:no-preference){html:not(.quiet30)[data-fx28=normal] .fighting #mage{animation:idle30 1.8s steps(3) infinite alternate} @keyframes idle30{to{translate:0 -2px}}}
+.quiet30 .scene30 img{animation:none}
+.contrast30 .statLine .red{background:repeating-linear-gradient(45deg,#ffb437 0 4px,#a96613 4px 7px)!important}
+.contrast30 .statLine .blue{background:#42b9ff!important}
+.large30 :is(button,small,.words,#story16 p){font-size:17px!important}
+.touch30 button{min-height:48px}
+#townScene label{display:flex;align-items:center;gap:12px;margin:8px auto;color:#ecd5a3}
+#townScene input{color:#fff1ca;background:#201b32;border:1px solid #94704a;border-radius:5px;padding:8px;min-width:0;flex:1;font-size:16px}
+</style></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=302"></script><script src="world30.js?v=30dev2"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
 if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};
 const CFG={bookRate:.35,ambushRate:.15,ambushBoost:1.25,roomsMin:8,roomsMax:15,slimeChance:.6,mimicChance:.05,potionChance:.7,critChance:.1,critMultiplier:1.5,exhaustTurns:3,overworkTurns:2,exhaustRecovery:.2,overworkRecovery:30,regenSteps:10,regenRate:.02};
 const ITEMS={bread:{id:"bread",name:"탐험 식량",heal:"satiety",amount:40},wand:{id:'wand',name:'나뭇가지 지팡이'},hp:{id:'hp',name:'하급 회복 포션',heal:'hp',amount:30},mp:{id:'mp',name:'하급 마나 회복 포션',heal:'mp',amount:15}};
@@ -290,7 +307,7 @@ for(const [job,id,name,element,cost,damage,chance,left,right,alt] of schools21){
  }
 }
 for(const s of tree21)SKILLS.push({...s,mentalCost:0,castTurns:0,type:'magic',range:'ranged'})
-SKILLS.push(...spells28);for(const item of potions28)ITEMS[item.id]=item;
+SKILLS.push(...spells28,signature30);for(const item of potions28)ITEMS[item.id]=item;
 const area21=id=>['nova','star'].includes(id)||!!SKILLS.find(s=>s.id===id)?.area
 const current21=x=>tree21.find(s=>s.job===x.path19)
 function offers22(x,rng=Math.random){
@@ -711,7 +728,7 @@ function forge(p,r=Math.random){
 }
 function bonus(p){return outfit25(p).atk+(p.gear?.necklace?.power||0)+(p.gear?.ring?.power||0)+ (p.curse?-2:0)+(p.blessing||0)+(p.equipment.wand&&p.weapon?p.weapon.power+p.weapon.plus*2:0)}
 function record(key,n=0){
- try{if(typeof localStorage==='undefined'||drill||preview)return;
+ try{if(typeof localStorage==='undefined'||drill||preview||practice30)return;
  const d=JSON.parse(localStorage.getItem('codex13')||'{}');d[key]=(d[key]||0)+n;localStorage.setItem('codex13',JSON.stringify(d))}catch{}
 }
 function victory(b){
@@ -808,8 +825,8 @@ function resonance(b,s,u,n){
  const combo=combo22(b,a,u);if(combo&&n>0){parts.push(combo);if(['감전','빙결'].includes(combo)&&n<u.hp&&!u.phase)u.skip=combo;if(['용암','부패'].includes(combo))u.defense=Math.max(0,(u.defense||0)-3);if(combo==='재생'&&!p.statuses.exhaust&&!p.statuses.overwork)p.hp=Math.min(p.maxHp,p.hp+4);delete u.mark22}else if(n>0&&edges[a])u.mark22={element:a,round:b.round};
  return ' · '+[advantage(p,s,u),...parts].join(' · ')
 }
-function adjusted(p,s){return s?.id==='fire'&&p.gear?.ring?.element==='시간'?{...s,castTurns:0,mentalCost:0}:s}
-function defense14(p){return outfit25(p).def+p.defense+(p.gear?.robe?.power||0)+(p.gear?.hat?.power||0)}
+function adjusted(p,s){s=tuneSpell30(p,s);return s?.id==='fire'&&p.gear?.ring?.element==='시간'?{...s,castTurns:0,mentalCost:0}:s}
+function defense14(p){return (p.world30?.school==='수호술'?4:0)+outfit25(p).def+p.defense+(p.gear?.robe?.power||0)+(p.gear?.hat?.power||0)}
 function loot14(b){
  const p=b.p,r=b.rng||Math.random,units=b.units||[{kind:b.squad?'bandit':'green'}],elite=units.some(u=>u.elite||u.phase||u.kind==='warden');
  scrap19(b,units,r)
@@ -1039,7 +1056,7 @@ function combo22(b,a,u){const prev=u.mark22;if(!prev||b.round-prev.round>2||prev
 function spellPower(b,s,u,crit=false){s=adjusted(b.p,s);
  const element=affinity(elementOf(b.p,s),foeElement(u));
  const surprise=b.round===1&&b.ambush==='player'&&!s.castTurns?CFG.ambushBoost:1;
- return attackDamage(s.damage*power25(b.p,s)*(b.p.frontier?.escort&&!b.night&&!b.travel&&s.id!=="staff"?1.08:1)*element*surprise*envPower23(b.p.floor,elementOf(b.p,s))*(combo22(b,elementOf(b.p,s),u)&&combo22(b,elementOf(b.p,s),u)!=='재생'?1.25:1)*(b.p.satiety>80?1.05:b.p.satiety>60?1:b.p.satiety>40?.95:b.p.satiety>20?.85:b.p.satiety?.75:.6)*(['팔 부상','골절'].includes(b.p.injury)?.8:1),b.p.magicAttack+bonus(b.p),(u.defense||0)*(elementOf(b.p,s)==='공간'?.5:1),crit,s.id!=='staff')
+ return attackDamage(s.damage*power25(b.p,s)*surge30(b.p,s)*(b.p.world30?.school==='연계술'&&combo22(b,elementOf(b.p,s),u)?1.1:1)*(b.p.frontier?.escort&&!b.night&&!b.travel&&s.id!=="staff"?1.08:1)*element*surprise*envPower23(b.p.floor,elementOf(b.p,s))*(combo22(b,elementOf(b.p,s),u)&&combo22(b,elementOf(b.p,s),u)!=='재생'?1.25:1)*(b.p.satiety>80?1.05:b.p.satiety>60?1:b.p.satiety>40?.95:b.p.satiety>20?.85:b.p.satiety?.75:.6)*(['팔 부상','골절'].includes(b.p.injury)?.8:1),b.p.magicAttack+bonus(b.p),(u.defense||0)*(elementOf(b.p,s)==='공간'?.5:1),crit,s.id!=='staff')
 }
 function spellCards(b,grid,line){
  grid.className='menuGrid spells';
@@ -1111,9 +1128,9 @@ function town(i=-1,msg='',mode='welcome'){
  else el('small',p.floor+'층 · '+(t.day||1)+'일차 · 시설 선택','',title);
  say((i<0?(tier===1?'“다음 쉼터는 10층이야. 길드에서 일행을 구해 봐.”':'“돌아왔구나! 게시판에서 의뢰 보상을 확인해.”'):talk[i]));
  if(i<0){
-  if(!p.surface30)button('원정대 관계 기록',relationship30);
-  if(!p.surface30)button('지상 귀환서 · 250G',()=>{if(confirm('250G를 사용해 지상 마을에 방문할까요?'))enterSurface30()},p.gold<250);
-  if(p.floor===5)button('안내자 · 첫 안식처',()=>modal('첫 안식처','5층에 도달했습니다. 길드에서 동료를 구하고, 여관에서 휴식한 후 다음 원정을 준비하세요.',[['돌아가기',()=>town()]]));button('원정대 · 전술과 기록',()=>journal());button('직업 초상화',()=>gallery26());button('길드 회관 · 세력 의뢰 / 공방 / 식당 / 경매',()=>hub25());if(p.party.length)button('동료 지갑 · '+(captain(p)?.name||'나')+' 리더'+(p.party.some(m=>m.request)?' · 대출 요청!':''),ledger);
+  if(!p.surface30)button('마법 연구소',research30);if(!p.surface30)button('원정대 관계 기록',relationship30);
+  if(!p.surface30)button('지상 귀환 원정 · 전투 1회',journey30);if(!p.surface30)button('지상 귀환서 · 250G',()=>{if(confirm('250G를 사용해 지상 마을에 방문할까요?'))enterSurface30()},p.gold<250);
+  button('연습과 도전',training30);button('구조 의뢰',rescue30);if(p.floor===5)button('안내자 · 첫 안식처',()=>modal('첫 안식처','5층에 도달했습니다. 길드에서 동료를 구하고, 여관에서 휴식한 후 다음 원정을 준비하세요.',[['돌아가기',()=>town()]]));button('원정대 · 전술과 기록',()=>journal());button('직업 초상화',()=>gallery26());button('길드 회관 · 세력 의뢰 / 공방 / 식당 / 경매',()=>hub25());if(p.party.length)button('동료 지갑 · '+(captain(p)?.name||'나')+' 리더'+(p.party.some(m=>m.request)?' · 대출 요청!':''),ledger);
   const grid=el('div','','village');grid.style.height=grid.clientWidth+'px';
   places.forEach((name,k)=>{const b=button('',()=>town(k),false,grid);el('span',name,'',b)});
   el('p',(p.team||'내 파티')+'　'+(partyInfo()||'혼자 여행 중'));
@@ -1392,7 +1409,7 @@ function gallery164(idx=5,role=1,sex=1){
  d.children[1].after(bar,grid);d.classList.add('split');d.scrollTop=0
 }
 const app=document.getElementById('app');
-app.innerHTML=`<header><div><h1>✦ 심연의 동행자</h1><small id="floor">1층 · 수정 동굴　v30-dev.1</small></div><nav><button id="detail">상태창</button> <button id="bagButton">가방</button></nav></header>
+app.innerHTML=`<header><div><h1>✦ 심연의 동행자</h1><small id="floor">1층 · 수정 동굴　v30-dev.2</small></div><nav><button id="detail">상태창</button> <button id="bagButton">가방</button></nav></header>
 <div id="stats"></div><div id="tools"><span id="where"></span><span id="saveLine"></span><button id="fxSettings28">연출 설정</button><button id="battleLog30" hidden>전투 기록</button><button id="sound">소리 켜짐</button><button id="fullToggle">⛶ 전체화면</button><span id="fullTip" role="status" hidden>이 창에서는 전체화면을 사용할 수 없어요. 아이패드는 Safari에서 공유 → 홈 화면에 추가 후 아이콘으로 실행해 주세요.</span></div>
 <section id="eventScene" class="hidden scene">
 <div id="eventArt" class="art"></div><div id="eventBody"><h2 id="eventTitle"></h2><p id="story"></p><div id="decisions"></div></div></section>
@@ -1415,7 +1432,7 @@ function switchScene(name){
 function transition(next,flash=false){if(transitioning)return;storeRun();transitioning=true;const el=$('transition');el.classList.remove('hidden','flash');el.classList.add('fade');setTimeout(()=>{next();if(flash){el.classList.add('flash');setTimeout(()=>{el.classList.remove('flash');el.classList.remove('fade');el.classList.add('hidden');transitioning=false;},180);}else{el.classList.remove('fade');setTimeout(()=>{el.classList.add('hidden');transitioning=false;},330);}},300);}
 function reset(){store=-1;$('practice').classList.add('hidden');eventOpen=false;animating=false;victoryRoom=null;p=makePlayer();prepare(p);p.inventory[3].count=4;p.equipment.wand=null;p.inventory[2]={id:'wand',count:1};rooms=generateDungeon();room=0;battle=null;chestOpen=false;chestAnimating=false;bagOpen=false;selected=-1;over=false;transitioning=false;menu='main';$('clearScreen').classList.add('hidden');$('victoryScreen').classList.add('hidden');$('mimicOverlay').classList.add('hidden');switchScene('map');say('연결된 방을 눌러 탐험하자. 보물상자에서 화염구 스킬북을 찾을 수도 있어.');refresh();}
 function neighbors(){return Object.values(rooms[room].links).filter(i=>!rooms[i].hidden);}
-function visit(id,ready=false){if(suspended||eventOpen||over||battle||bagOpen||chestOpen||transitioning||!neighbors().includes(id))return;if(!ready){
+function visit(id,ready=false){if(p.atHub||suspended||eventOpen||over||battle||bagOpen||chestOpen||transitioning||!neighbors().includes(id))return;if(!ready){
  if(p.camp===p.floor){if(!confirm('야영지를 철수하고 이동할까요?'))return;delete p.camp}
  if(p.cool)p.cool--;else if(p.party.length&&chance16(rooms[id].visited?5:night17(p)?48:35)){p.cool=1;return chat16(100,()=>visit(id,true),true)}
  if(p.left[0]?.hp>0&&p.left[0].trust>=40&&!p.left[0].hire&&p.party.length<4&&chance16(12)){const m=p.left[0];return speech26(m,null,'다시 만난 얼굴',m.name+' “한 번 더 함께 갈까?”',[['손을 내민다',()=>{p.left.shift();mood(m,15,10);m.joinedAt=p.floor;m.joinWins=m.wins;p.party.push(m);record26(p,m.name+' 재합류',m);visit(id,true)},p.party.length>=4],['지나친다',()=>visit(id,true)]])}
@@ -1423,7 +1440,7 @@ function visit(id,ready=false){if(suspended||eventOpen||over||battle||bagOpen||c
  if(meet17(id))return;tick17(p,20);p.lastRoom=room;room=id;const r=rooms[id],first=!r.visited;hunger(p,first?2:.5);
  if(!p.satiety&&first){p.hp-=Math.ceil(p.maxHp*.03);p.mental=Math.max(1,p.mental-2)}
  if(p.injury==='출혈')p.hp-=1;if(endTravel())return;
- r.seen=true;r.visited=true;if(first)outing26(r);const heal=explorationStep(p);if(first&&!r.roll25&&r.type==='normal'&&!r.monster&&scene25(r)){refresh();return}if(roomInfo[r.type]&&!r.done){eventOpen=true;transition(showIncident);return}if(first)track(p,'탐험');if(r.monster&&!r.defeated){(r.foes||['green']).forEach(k=>record(k));battle=r.foes?new Pack(p,r.foes,Math.random,r.elite):new Battle(p,Math.random,true);animating=true;menu='intro';say(battle.intro);
+ r.seen=true;r.visited=true;if(first){outing26(r);field30(p,r)}const heal=explorationStep(p);if(first&&!r.roll25&&r.type==='normal'&&!r.monster&&scene25(r)){refresh();return}if(roomInfo[r.type]&&!r.done){eventOpen=true;transition(showIncident);return}if(first)track(p,'탐험');if(r.monster&&!r.defeated){(r.foes||['green']).forEach(k=>record(k));battle=r.foes?new Pack(p,r.foes,Math.random,r.elite):new Battle(p,Math.random,true);animating=true;menu='intro';say(battle.intro);
 transition(()=>{switchScene('battle');refresh();animateActor('slime','bounce',850);setTimeout(()=>{battle.beginRound();resolveTurn()},2400)},true);return;}
 if(r.type==='chest'&&!r.chest.opened){chestOpen=true;$('chestObject').classList.remove('opened');$('chestObject').classList.remove('opening');$('mimicEyes').classList.add('hidden');$('takePotion').disabled=false;$('takePotion').textContent='상자 열기';$('closeChest').disabled=false;$('closeChest').textContent='돌아가기 (상자 포기)';transition(()=>{switchScene('chest');refresh();});say('보물상자를 발견했다!');}else if(r.type==='stairs'){say('계단을 발견했다. 준비가 되면 계단 버튼을 누르자.');refresh();}else{say(heal?`방을 탐험했다. HP +${heal} 자연 회복`:'방을 탐험했다.');refresh();}}
 function interact(){if(townFloor(p.floor)||eventOpen||chestOpen||transitioning)return;
@@ -1436,14 +1453,14 @@ if(over||battle||bagOpen||transitioning)return;const r=rooms[room];if(r.type==='
  hunger(p,5);delete p.camp;if(p.floor%5===0){
  milestone30(p,true);arrival(p,p.floor);prepare(p);shopping();rooms=[{x:0,y:0,links:{},type:'start',visited:true,seen:true}];room=0;town();return
 }
- p.floor=(p.floor||1)+1;if(p.floor===2)p.skills[2]='nova';init28(p);rooms=floorRooms(p.floor);room=0;if(p.floor>6)chat16(50,back16);
+ p.floor=(p.floor||1)+1;if(p.floor===2)p.skills[2]='nova';init28(p);rooms=floorRooms(p.floor);room=0;if(p.floor<=5)trail30();if(p.floor>6)chat16(50,back16);
  if(p.floor>5){say(p.floor===10?'언데드 군주 리치 · 쓰러뜨려야 다음 계단으로 갈 수 있다.':'원정 중 · '+(Math.ceil(p.floor/5)*5)+'층 클리어 후 안식처');refresh();return}
  if(p.floor===5){say('5층 · 고블린 킹이 계단을 지킨다. 계단 너머에 안식처가 있다.');refresh();return}if(p.floor>=3){say((p.floor===3?'3층 · 고블린 주둔지':'4층 · 고블린 주둔지')+'　궁수는 후열에 있다. 원거리 마법은 전열을 넘어 공격할 수 있다.');refresh();return}
  say('2층 · 수정 동굴 깊은 곳. 마력 파동 습득! MP 10으로 모든 적을 공격한다.');refresh();return;
 }if(r.type==='chest'&&r.chest.opened){say('이미 처리한 상자다.');return;}if(r.type==='chest'&&!r.chest.opened){chestOpen=true;$('chestObject').classList.remove('opened');$('chestObject').classList.remove('opening');$('mimicEyes').classList.add('hidden');$('takePotion').disabled=false;$('takePotion').textContent='상자 열기';$('closeChest').disabled=false;$('closeChest').textContent='돌아가기 (상자 포기)';transition(()=>{switchScene('chest');refresh();});return;}say('이 방에는 조사할 대상이 없다.');}
 function openCurrentChest(){const c=rooms[room].chest;if(c.opened||chestAnimating)return;$('detail').disabled=true;chestAnimating=true;const result=openChest(p,c);track(p,'상자');storeRun();chime(result.mimic?77:880,.55);$('chestObject').classList.add('opening','opened');$('takePotion').disabled=true;$('closeChest').disabled=true;$('chestInfo').textContent='상자를 열고 있습니다…';if(result.mimic){setTimeout(()=>{$('mimicEyes').classList.remove('hidden');$('chestInfo').textContent='상자 안에서 붉은 눈이 번쩍인다!';},450);setTimeout(()=>{$('mimicOverlay').classList.remove('hidden');},1200);setTimeout(()=>{$('mimicOverlay').classList.add('hidden');chestAnimating=false;chestOpen=false;say('미믹의 기습! 현재 HP가 절반으로 감소했다.');transition(()=>{switchScene('map');refresh();});},2700);}else{setTimeout(()=>{chestAnimating=false;refresh();$('chestInfo').textContent=`✨ 보상 획득! ${result.gold}G`+(c.potion?` · ${ITEMS[c.potion].name} ×1`:'');$('takePotion').disabled=!c.potion;$('takePotion').textContent=c.potion?'포션 가져가기':'보상 확인';$('closeChest').disabled=false;$('closeChest').textContent='지도 돌아가기';say(`보물상자에서 ${result.gold}G 획득!`);},650);}}
 $('victoryContinue').onclick=()=>{if(!battle)return;if(battle.pending)return distribute(leaveVictory);leaveVictory()};
-function leaveVictory(){const b=battle;$('victoryScreen').classList.add('hidden');battle=null;victoryRoom=null;menu='main';delete p.sleepers;switchScene('map');refresh();if(b.travel)return routeStep();chat16(b.loss?100:25,back16)};
+function leaveVictory(){const b=battle;$('victoryScreen').classList.add('hidden');battle=null;victoryRoom=null;menu='main';delete p.sleepers;switchScene('map');refresh();if(b.travel&&p.returnTrip30)return arrive30();if(b.travel)return routeStep();chat16(b.loss?100:25,back16)};
 function finish(win){if(!saveEnding30(win)){alert('세계 기록 저장 공간을 확인한 뒤 다시 시도하세요.');return}$('practice').classList.toggle('hidden',!win||drill);over=true;storeRun();chime(win?784:110,.9);$('clearTitle').textContent=win?'🎉 100층 클리어!':'💀 GAME OVER';$('clearInfo').textContent=`Lv.${p.level} · HP ${p.hp}/${p.maxHp} · 골드 ${p.gold}G`;ending26(win);$('clearScreen').classList.remove('hidden');addEndingPanel30(win);}
 function renderMap(){const map=$('map');map.replaceChildren();const xs=rooms.map(r=>r.x),ys=rooms.map(r=>r.y),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys),cell=76,pad=45,w=(maxX-minX)*cell+pad*2,h=(maxY-minY)*cell+pad*2;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.classList.add('mapSvg');const revealed=new Set([room,...rooms.flatMap((r,i)=>r.visited?[i,...Object.values(r.links)]:[])]);rooms.forEach((r,i)=>{if(r.hidden)revealed.delete(i);else if(r.marked)revealed.add(i)});const point=i=>[pad+(rooms[i].x-minX)*cell,pad+(rooms[i].y-minY)*cell];for(let i=0;i<rooms.length;i++){if(!revealed.has(i))continue;for(const j of Object.values(rooms[i].links)){if(!revealed.has(j)||j<i)continue;const [x1,y1]=point(i),[x2,y2]=point(j),line=document.createElementNS(svg.namespaceURI,'line');for(const [k,v] of Object.entries({x1,y1,x2,y2,stroke:'#9b8caf','stroke-width':8,'stroke-linecap':'round'}))line.setAttribute(k,v);svg.appendChild(line);}}
 for(let i=0;i<rooms.length;i++){if(!revealed.has(i))continue;const [x,y]=point(i),r=rooms[i],current=i===room,visited=r.visited,accessible=neighbors().includes(i);const g=document.createElementNS(svg.namespaceURI,'g');g.classList.add('roomNode');if(accessible&&!current)g.classList.add('accessible');g.setAttribute('transform',`translate(${x},${y})`);const rect=document.createElementNS(svg.namespaceURI,'rect');for(const [k,v] of Object.entries({x:-24,y:-22,width:48,height:44,rx:6,fill:current?'#e8b94f':(visited||r.marked)?(roomInfo[r.type]?.[2]||'#d5d9df'):'#5c667a',stroke:accessible?'#f4d18a':'#283243','stroke-width':accessible?3:2}))rect.setAttribute(k,v);g.appendChild(rect);const txt=document.createElementNS(svg.namespaceURI,'text');txt.setAttribute('text-anchor','middle');txt.setAttribute('dominant-baseline','middle');txt.setAttribute('fill',current?'#372919':visited?'#243042':'#f1f1f5');txt.setAttribute('font-size','19');txt.textContent=(visited||r.marked)&&roomInfo[r.type]?roomInfo[r.type][1]:(r.visited||r.marked)?(r.type==='stairs'?'⇧':r.type==='chest'?'◆':current?'★':'·'):(accessible?'?':'·');g.appendChild(txt);if(accessible&&!current){g.style.cursor='pointer';g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label','연결된 방으로 이동');g.addEventListener('click',()=>visit(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();visit(i);}});}svg.appendChild(g);}map.appendChild(svg);}
@@ -1711,8 +1728,9 @@ async function resolveTurn(){storeRun();$('recap').style.display='';
  settle()
 }
 function settle(){
+ if(practice30&&battle.finished)return exitTraining30(battle.won?'연습 승리':'연습 종료');
  menu='main';animating=false;$('battleMenu').inert=false;refresh();
- if(!battle.finished){if(!battle.travel&&!battle.night&&!p.casting&&battle.asked!==battle.round){battle.asked=battle.round;chat16(15,back16)}return}
+ if(!battle.finished){if(!practice30&&!battle.travel&&!battle.night&&!p.casting&&battle.asked!==battle.round){battle.asked=battle.round;chat16(15,back16)}return}
  if(p.dead){finish(false);return}
  p.lastWard=0;if(!battle.travel&&!battle.night)rooms[room].defeated=true;storeRun();chime(784,.6);chime(988,.7,.04,.19);
  $('rewardXp').textContent='+'+battle.reward+' EXP';$('rewardGold').textContent='+'+battle.gold+' G';
@@ -1808,13 +1826,13 @@ async function actFriend(e){
  const fx=(cx,cy,css)=>{const v=document.createElement('div');v.style.cssText='position:absolute;pointer-events:none;z-index:12;left:'+cx+'px;top:'+cy+'px;color:'+color+';'+css;stage.append(v);return v};
  if(unit)unit.style.zIndex='10';
  if(dash){
-  const reach=dx-rect.width*.065;
+  chime(e.job==='탱커'?105:e.job==='암살자'?360:215,.22,.03);const reach=dx-rect.width*.065;
   sprite.animate([{opacity:1,transform:'none'},{opacity:1,transform:'translateX(-4px)'},{transform:'translate('+reach+'px,'+dy+'px)',opacity:e.job==='암살자'?.65:1,offset:.48},{opacity:1,transform:'translate('+reach+'px,'+dy+'px) rotate(10deg)',offset:.62},{opacity:1,transform:'none'}],920)
  }else{
   sprite.animate([{filter:'brightness(1)'},{filter:'brightness(1.9) drop-shadow(0 0 5px '+color+')'},{filter:'brightness(1)'}],560);
-  const arrow=!hurt&&e.job==='궁수';
+  const arrow=!hurt&&e.job==='궁수';chime(arrow?830:heal?660:370,.17,.025);
   const shot=fx(x,y,'background:currentColor;box-shadow:0 0 10px currentColor;'+(arrow?'width:21px;height:2px;':'width:9px;height:9px;border-radius:50%'));
-  const angle=' rotate('+Math.atan2(dy,dx)+'rad)';
+  if(arrow)shot.style.clipPath='polygon(0 0,75% 35%,75% 0,100% 50%,75% 100%,75% 65%,0 100%,12% 50%)';if(arrow)shot.style.height='7px';else if(e.job==='마법사')shot.style.borderRadius='1px';const angle=' rotate('+Math.atan2(dy,dx)+'rad)';
   shot.animate([{transform:'translate(-50%,-50%)'+angle},{transform:'translate('+(dx*.5)+'px,'+(dy*.5-10)+'px)'+angle},{transform:'translate('+dx+'px,'+dy+'px)'+angle}],440);setTimeout(()=>shot.remove(),440)
  }
  await pause(440);
@@ -1830,8 +1848,8 @@ async function actFriend(e){
 }
 
 function renderBag(){$('bagScene').querySelector('small').textContent=p.inventory.length+'칸';const slots=$('slots');slots.replaceChildren();p.inventory.forEach((s,i)=>{const el=document.createElement('button');el.className='slot'+(i===selected?' selected':'');el.draggable=!!s;el.textContent=s?`${ITEMS[s.id]?.name||s.id} ×${s.count}`:`${i+1} · 비어 있음`;el.onclick=()=>{if(selected>=0&&selected!==i){moveItem(p,selected,i);selected=-1;}else selected=selected===i?-1:i;refresh();};el.ondragstart=e=>e.dataTransfer.setData('text/plain',String(i));el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();moveItem(p,Number(e.dataTransfer.getData('text/plain')),i);selected=-1;refresh();};slots.appendChild(el);});gearUI();const old28=$('bagUse28');if(old28)old28.remove();const item28=ITEMS[p.inventory[selected]?.id];if(item28?.heal){const btn=document.createElement('button');btn.id='bagUse28';btn.textContent=item28.name+' 사용 · +'+item28.amount;btn.onclick=()=>{say(usePotion(p,item28.id)?'사용 완료':'사용 불가');refresh()};slots.after(btn)}paintMage($('heroBag'));$('equipWand').textContent=p.equipment.wand?'나뭇가지 지팡이 해제':'나뭇가지 지팡이 장착';$('equipWand').disabled=!!p.weapon||!p.equipment.wand&&!countItem(p,'wand');if(p.weapon){$('equipWand').disabled=false;$('equipWand').textContent=p.weapon.name+' +'+p.weapon.plus+' 해제'};$('discard').disabled=selected<0;}
-function refresh(){if(!p)return;prepare(p);$('return16').disabled=p.floor<6||p.atHub||!p.floor;$('partyLine').textContent=!townFloor(p.floor)&&!drill?partyInfo():'';
- if(!drill)$('floor').textContent=(p.floor||1)+'층 · '+(townFloor(p.floor)?'모험가의 안식처':p.floor>10?biomes20[Math.floor((p.floor-1)/10)]:p.floor===10?'망자의 길':p.floor>=8&&p.floor<=9?'망자의 묘지':p.floor===6||p.floor===7?'오크 요새':p.floor>=3&&p.floor<=5?'고블린 주둔지':'수정 동굴')+' · '+clock17(p)+'　v30-dev.1';mapHint();storeRun();$('app').classList.toggle('encounter',eventOpen);
+function refresh(){if(!p)return;prepare(p);stateFx30();$('return16').disabled=p.floor<6||p.atHub||!p.floor;$('partyLine').textContent=!townFloor(p.floor)&&!drill?partyInfo():'';
+ if(!drill)$('floor').textContent=p.surface30?'지상 · 모험가 마을 · v30-dev.2':(p.floor||1)+'층 · '+(townFloor(p.floor)?'모험가의 안식처':p.floor>10?biomes20[Math.floor((p.floor-1)/10)]:p.floor===10?'망자의 길':p.floor>=8&&p.floor<=9?'망자의 묘지':p.floor===6||p.floor===7?'오크 요새':p.floor>=3&&p.floor<=5?'고블린 주둔지':'수정 동굴')+' · '+clock17(p)+'　v30-dev.2';mapHint();storeRun();$('app').classList.toggle('encounter',eventOpen);
 $('readBook').classList.toggle('hidden',!chestOpen||!rooms[room].chest?.book||chestAnimating);
 
 $('app').classList.toggle('fighting',!!battle);
@@ -1841,7 +1859,7 @@ $('eat').disabled=!countItem(p,'bread')||p.satiety>=100||!!p.statuses.exhaust;
 $('warnings').innerHTML=(p.hp>0&&p.hp/p.maxHp<=.3?'<span class="warningTag">⚠ HP 위험! 30% 이하</span>':'')+(p.mp/p.maxMp<=.3?'<span class="warningTag mp">⚠ MP 부족! 30% 이하</span>':'');const warn=[];if(p.satiety<=40)warn.push('<span class="warning hpWarn">허기 · 식량을 보충하세요</span>');if(p.injury)warn.push('부상 · '+p.injury);if(p.hp>0&&p.hp/p.maxHp<=.3)warn.push('<span class="warning hpWarn">⚠ HP 위험 · 30% 이하</span>');if(p.mp/p.maxMp<=.3)warn.push('<span class="warning mpWarn">⚠ MP 부족 · 30% 이하</span>');$('warnings').innerHTML=warn.join('');$('stats').innerHTML=`<span>Lv.${p.level} · EXP ${p.xp}/${requiredXp(p.level)}</span><span>🪙 ${p.gold}G</span><span>🧠 ${p.mental}</span><span>🍞 ${p.satiety}</span><div class="statLine">❤️ HP ${p.hp}/${p.maxHp}<div class="bar"><i class="red" style="width:${p.hp/p.maxHp*100}%"></i></div></div><div class="statLine">💧 MP ${p.mp}/${p.maxMp}<div class="bar"><i class="blue" style="width:${p.mp/p.maxMp*100}%"></i></div></div>`;renderMap();renderBattle();renderBag();if(chestOpen){const c=rooms[room].chest;if(!chestAnimating)$('chestInfo').textContent=!c.opened?'천장의 빛 아래 낡은 상자가 놓여 있다. 상자를 여시겠습니까?':c.mimic?'미믹 함정이었다!':c.potion?`보상: ${ITEMS[c.potion].name} ×1`:c.book?'화염구 스킬북을 발견했다!':'보상을 모두 획득했다.';$('takePotion').textContent=!c.opened?'상자 열기':'포션 가져가기';$('takePotion').disabled=c.opened&&(c.mimic||!c.potion);}}
 function openBag(){if(eventOpen||over||battle||chestOpen||transitioning)return;bagOpen=true;previous=townFloor(p.floor)?'town':'map';switchScene('bag');refresh();}
 $('bagButton').onclick=openBag;$('mapBag').onclick=openBag;$('interact').onclick=interact;$('closeBag').onclick=()=>{bagOpen=false;if(previous==='town')town(store,'',dialogue);else{switchScene(previous);refresh();}};$('takePotion').onclick=()=>{if(chestAnimating)return;const c=rooms[room].chest;if(!c.opened){openCurrentChest();return;}if(takeChestPotion(p,c))say('포션을 인벤토리에 넣었다.');else say('인벤토리가 가득 찼다.');refresh();};$('closeChest').onclick=()=>{if(chestAnimating)return;const c=rooms[room].chest;if(c.book&&!confirm('돌아가면 화염구 스킬북을 포기합니다. 돌아갈까요?'))return;c.book=false;if(!c.opened){c.opened=true;c.potion=null;say('상자를 포기했다. 이 상자는 다시 열 수 없다.');}chestOpen=false;transition(()=>{switchScene('map');refresh();});};$('useHp').onclick=()=>{say(usePotion(p,'hp')?'HP 포션을 사용했다.':'HP 포션을 사용할 수 없다.');refresh();};$('useMp').onclick=()=>{say(usePotion(p,'mp')?'MP 포션을 사용했다.':'MP 포션을 사용할 수 없다.');refresh();};$('equipWand').onclick=()=>{if(p.weapon){(p.armory??=[]).push({...p.weapon,slot:'wand'});p.weapon=null;p.equipment.wand=null;refresh();return}if(p.equipment.wand){p.equipment.wand=null;const empty=p.inventory.findIndex(s=>!s);if(empty>=0)p.inventory[empty]={id:'wand',count:1};else{p.equipment.wand='나뭇가지 지팡이';say('가방이 가득 차서 지팡이를 해제할 수 없다.');refresh();return;}say('나뭇가지 지팡이를 해제했다.');}else{const idx=p.inventory.findIndex(s=>s?.id==='wand');if(idx<0)return;p.inventory[idx]=null;p.equipment.wand='나뭇가지 지팡이';say('나뭇가지 지팡이를 장착했다.');}refresh();};$('discard').onclick=()=>{if(selected<0)return;const s=p.inventory[selected];if(s&&s.id==='wand'){say('시작 지팡이는 버릴 수 없다.');return;}if(s&&confirm(`${ITEMS[s.id].name} ${s.count}개를 버릴까요?`)){p.inventory[selected]=null;selected=-1;refresh();}};$('restart').onclick=()=>{reset();enterSurface30(true)};
-document.addEventListener('keydown',e=>{if($('story16').open||eventOpen||suspended||willPlaying||$('sheet').open)return;if(e.key==='Escape'&&bagOpen)$('closeBag').click();if(e.key.toLowerCase()==='i'&&!battle){bagOpen?$('closeBag').click():openBag();}if(!battle&&!bagOpen&&!chestOpen&&!transitioning){const key={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left',w:'up',d:'right',s:'down',a:'left'}[e.key];if(key){e.preventDefault();const id=rooms[room].links[key];if(id!==undefined)visit(id);}}});
+document.addEventListener('keydown',e=>{if(e.target?.matches?.('input,textarea,select')||$('story16').open||eventOpen||suspended||willPlaying||$('sheet').open)return;if(e.key==='Escape'&&bagOpen)$('closeBag').click();if(e.key.toLowerCase()==='i'&&!battle){bagOpen?$('closeBag').click():openBag();}if(!battle&&!bagOpen&&!chestOpen&&!transitioning){const key={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left',w:'up',d:'right',s:'down',a:'left'}[e.key];if(key){e.preventDefault();const id=rooms[room].links[key];if(id!==undefined)visit(id);}}});
 const names={maxHp:'최대 HP',maxMp:'최대 MP',magicAttack:'마법 공격력',defense:'방어력',speed:'행동속도',dodge:'회피력'};
 const describe=arr=>arr.map(k=>names[k]+' +'+(k==='maxHp'?5:k==='maxMp'?3:k==='dodge'?'1%p':1)).join(' · ');
 function showSheet(tab){
@@ -1878,7 +1896,7 @@ function chime(freq,len=.19,volume=.045,delay=0){
 }
 function music(){
  if(!enabled||willPlaying||over||!audio||document.hidden)return;
- const bass=[146.83,116.54,130.81,110][Math.floor(beat/4)%4];
+ const bass=[146.83,116.54,130.81,110][Math.floor(beat/4)%4]*(p?.atHub?1.5:battle?.units?.some(u=>u.phase)?.75:1);
  if(!(beat%4))chime(bass/2,4.8,.052);
  const note=[2,3,4,0,3,2,0,4,2,4,3,0,2,3,4,3][beat++%16];
  if(note)chime(bass*note,2,.018);
@@ -2143,7 +2161,7 @@ function mood(m,t,s,why){
 }
 function bond(a,b,n){if(!b||a===b)return;for(const [u,v] of [[a,b],[b,a]])u.bonds[v.name]=clamp((u.bonds[v.name]||0)+n,-10,10)}
 function part(m,why){
- if(!p.party.includes(m))return;history17(p,m,why);if(why.includes('추방'))company26(p).care-=3;
+ if(!p.party.includes(m))return;if(!m.hp&&p.world30?.spouseId===m.uid)delete p.world30.spouseId;for(const a of p.party)if(a.partner30===m.uid)delete a.partner30;delete m.partner30;history17(p,m,why);if(why.includes('추방'))company26(p).care-=3;
  p.stable=0;
  if(m.hp&&!['동반 탈퇴','반란'].includes(why))rupture(p);
  p.party=p.party.filter(v=>v!==m);
@@ -2177,7 +2195,7 @@ function moraleWin(b){
  const x=b.p;prepare(x);if(!b.loss)stableWin(x);
  const boss=b.units?.some(u=>(u.phase||u.kind==='warden')),elite=b.units?.some(u=>u.elite);
  const hard=b.round>=7||x.hp<x.maxHp*.3||b.loss;
- const entries=[];win26(b,boss);
+ const entries=[];win26(b,boss);battleSchool30(b);
  for(const m of x.party){
   m.wins++;mood(m,boss?5:elite?3:1,(boss?10:elite?5:2)-(hard?5:0)-(m.hp<m.maxHp*.3?10:0));
   if(m.promise){if(x.gold>=5){x.gold-=5;mood(m,6,8,'약속을 지켰다')}else mood(m,-12,-10,'약속을 어겼다');m.promise=false}
@@ -2221,6 +2239,7 @@ function report16(text,fn=back16){note16(text);modal('원정 기록',text,[['계
 function chat16(rate,done,force=false){
  if(!p.party.length||!force&&!chance16(rate))return done();
  const a=pick16(p.party),b=pick16(p.party.filter(m=>m!==a));
+ if(force&&a.trust>=30&&chance16(40))return conversation30(a,b,done);
  const respond=(t,s,text)=>{mood(a,t,s,text);record26(p,a.name+' “'+text+'”',a);speech26(a,null,'답변','“'+text+'”',[['계속',done]])};
  if(a.trust<30){
  if(!a.warned){a.warned=true;return respond(0,0,'한 번만 더 이런 일이 생기면 떠나겠어.')}
@@ -2258,13 +2277,15 @@ function journal(){
  if(a.injury)actions.push([name+' 응급처치 · 붕대 1',()=>{p.med--;a.injury=null;journal()},!p.med]);
  if(a!==p&&a.hp<a.maxHp)actions.push([name+' 포션 치료',()=>{consume('hp');a.hp=Math.min(a.maxHp,a.hp+30);mood(a,2,2);journal()},!countItem(p,'hp')])
  }
- actions.unshift(['직업 초상화',()=>gallery26()],['원정 연대기 · 명성과 대화',()=>archive26()],['전술 회의 · '+company26(p).order,()=>tactic26(),!p.party.length],['길드 기록 · 숙련 / 세트 / 업적',status25],['동료 개인 의뢰와 의견',()=>council23()]);actions.unshift(['지난 동료 기록 · '+p.past.length,archive17],['✦ 외형 도감',()=>gallery164()]);modal('원정대 수첩',people.map(a=>(a===p?'마법사':a.name+' · '+a.job+' Lv.'+a.level+'  '+a.xp+'/'+(25+10*a.level)+' EXP · '+a.trait+(a.revealed?' · '+a.gift+' / '+a.dream:''))+'\nHP '+a.hp+'/'+a.maxHp+' · 포만도 '+a.satiety+(a.injury?' · '+a.injury:'')+(a===p?'':a.trust<40?'\n“아직 널 믿지 못해.”':a.morale<60?'\n“다리가 떨려…”':a.trust>=85?'\n“끝까지 함께하겠어.”':'')).join('\n\n')+'\n\n식량 '+countItem(p,'bread')+' · 붕대 '+p.med+' · 경보기 '+p.alarm+'\n유품  '+(p.keeps.join(', ')||'없음')+'\n'+p.diary.slice(0,4).join('\n'),[...actions,['닫기',back16]])
+ actions.unshift(['발굴 수첩',fieldJournal30],['직업 초상화',()=>gallery26()],['원정 연대기 · 명성과 대화',()=>archive26()],['전술 회의 · '+company26(p).order,()=>tactic26(),!p.party.length],['길드 기록 · 숙련 / 세트 / 업적',status25],['동료 개인 의뢰와 의견',()=>council23()]);actions.unshift(['지난 동료 기록 · '+p.past.length,archive17],['✦ 외형 도감',()=>gallery164()]);modal('원정대 수첩',people.map(a=>(a===p?'마법사':a.name+' · '+a.job+' Lv.'+a.level+'  '+a.xp+'/'+(25+10*a.level)+' EXP · '+a.trait+(a.revealed?' · '+a.gift+' / '+a.dream:''))+'\nHP '+a.hp+'/'+a.maxHp+' · 포만도 '+a.satiety+(a.injury?' · '+a.injury:'')+(a===p?'':a.trust<40?'\n“아직 널 믿지 못해.”':a.morale<60?'\n“다리가 떨려…”':a.trust>=85?'\n“끝까지 함께하겠어.”':'')).join('\n\n')+'\n\n식량 '+countItem(p,'bread')+' · 붕대 '+p.med+' · 경보기 '+p.alarm+'\n유품  '+(p.keeps.join(', ')||'없음')+'\n'+p.diary.slice(0,4).join('\n'),[...actions,['닫기',back16]])
 }
 function floorRooms(f){
  if(f>10&&p.paths[f]&&!p.paths[f].some(v=>v.foes?.some(k=>k.startsWith('d'))))delete p.paths[f];if(!p.paths[f])p.paths[f]=generateDungeon(Math.random,f);
  p.lastRoom=0;return p.paths[f]
 }
 function flee(){
+ if(p.returnTrip30)return modal("귀환 원정","후퇴하면 안식처로 돌아갑니다.",[["전투 계속",()=>{}],["귀환 취소",()=>{delete p.returnTrip30;battle=null;p.casting=null;p.atHub=true;town()}]]);
+ if(practice30)return exitTraining30('연습 중단');
  const b=battle;if(!b||animating||b.finished)return;
  modal('전투에서 후퇴할까?', '부상 확정 · 소지품 1~3개 · 골드 10~20% 손실\n일행의 믿음과 전의가 흔들립니다. 장착 장비는 보호됩니다.',[
  ['전투를 계속한다',()=>{}],['후퇴한다',()=>{
@@ -2399,9 +2420,9 @@ const goblinDemo=location.hash==='#goblins';const drill=goblinDemo||location.has
 const slotKey='mage-cavern-10.1';
 let eventOpen=false,suspended=false,willPlaying=false;
 function storeRun(){
- if(!p||suspended||drill||preview)return;
+ if(!p||suspended||drill||preview||practice30)return;
  try{
- if(p.dead||over){localStorage.removeItem(slotKey);return}
+ if(p.dead||over){if(saveEnding30(!!run30(p).ending))localStorage.removeItem(slotKey);else $('saveLine').textContent='기록 저장 실패 · 이전 저장 유지';return}
  const snapshot=JSON.stringify({p,rooms,room,battle:battle?{...battle,p:undefined}:null,chestOpen,eventOpen});if(localStorage.getItem(slotKey)!==snapshot)localStorage.setItem(slotKey,snapshot);
  $('saveLine').textContent='자동 저장됨'
  }catch{$('saveLine').textContent='저장 불가 · 브라우저 설정 확인'}
@@ -2457,7 +2478,7 @@ function boot(){
   if(p.floor===15&&!p.atHub&&!rooms.some(v=>v.gate20)){
    const exit=rooms.find(v=>v.type==='stairs');if(exit)Object.assign(exit,{gate20:true,monster:true,defeated:false,foes:['d15']})
   }
-  if(p.road&&!battle){switchScene('map');refresh();return routeStep()}if(p.floor>=6&&!townFloor(p.floor))p.paths[p.floor]=rooms;if(battle?.squad)battle.enemy=battle.squad.units[battle.front];say('모험을 이어간다.');
+  if(p.returnTrip30&&!battle)return arrive30();if(p.road&&!battle){switchScene('map');refresh();return routeStep()}if(p.floor>=6&&!townFloor(p.floor))p.paths[p.floor]=rooms;if(battle?.squad)battle.enemy=battle.squad.units[battle.front];say('모험을 이어간다.');
   if(battle){
    if(battle.finished&&battle.won){switchScene("battle");settle();return}if(battle.pack&&battle.round){battle.events=[];$('recap').textContent=battle.logs.slice(-2).join(' / ')}
    switchScene('battle');menu=battle.round?'main':'intro';refresh();
@@ -2474,11 +2495,11 @@ function boot(){
 }
 window.addEventListener('pagehide',storeRun);
 const passage=()=>Object.values(rooms[room].links).find(i=>rooms[i].hidden);
-function mapHint(){if(townFloor(p.floor)){$('where').textContent='안전지대';return}
+function mapHint(){if(townFloor(p.floor)){$('where').textContent=p.surface30?'지상 마을':'안전지대';return}
  const r=rooms[room],near=passage()!==undefined;
  $('interact').textContent=near?'빛이 새는 벽 조사':r.type==='stairs'?(p.floor%5===0?'안식처로 이동':(p.floor+1)+'층 내려가기'):r.type==='start'?'시작 방 조사':'방 조사하기';
  $('interact').classList.toggle('chosen',near);
- $('where').textContent=drill?(goblinDemo?'고블린 연습':'도적단 연습'):(roomInfo[r.type]?.[0]||({stairs:'계단',start:'시작 방',normal:'동굴',chest:'보물상자'}[r.type]))+'　·　'+rooms.filter(v=>v.visited).length+' / '+rooms.length
+ $('where').textContent=drill?(goblinDemo?'고블린 연습':'도적단 연습'):(roomInfo[r.type]?.[0]||({stairs:'계단',start:'시작 방',normal:'동굴',chest:'보물상자'}[r.type]))+'　·　'+rooms.filter(v=>v.visited).length+' / '+rooms.length+(p.minutes>=1440?' · '+season30(p)+' 속성 +8%':'')
 }
 function leaveEvent(){
  eventOpen=false;switchScene('map');say(rooms[room].result||'다시 길을 나섰다.');refresh()
@@ -2565,7 +2586,7 @@ if(drill){
  $('quitDrill').onclick=quit;
  if(goblinDemo){
   p.floor=3;rooms=generateDungeon(Math.random,3);room=0;rooms[0].visited=true
-  $('floor').textContent='3층 · 고블린 연습 · v30-dev.1'
+  $('floor').textContent='3층 · 고블린 연습 · v30-dev.2'
   start16(['knife','archer'],'practice')
  }else showIncident();
 }else if(preview){
@@ -2583,5 +2604,5 @@ if(drill){
   setTimeout(()=>{battle.beginRound();resolveTurn()},1500)
  }
 }else boot();
-setup22();fxSetting28();$('fxSettings28').onclick=()=>{if(!animating&&!battle&&!eventOpen&&!willPlaying)combatSettings30()};$('battleLog30').onclick=battleLog30;
-</script><script src="config.js"></script><script src="connect.js?v=21"></script></body></html>
+setup22();fxSetting28();applyAccess30();$('fxSettings28').onclick=()=>{if(!animating&&!battle&&!eventOpen&&!willPlaying)combatSettings30()};$('battleLog30').onclick=battleLog30;
+</script><script src="config.js"></script><script src="connect.js?v=302"></script></body></html>
