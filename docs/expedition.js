@@ -46,5 +46,5 @@ function last17(b,m,why){
  else b.p.lastWard=1
  b.news=(b.news||'')+' '+m.name+'의 마지막 행동'
  note16(m.name+' · '+(heal?'마지막 치유 +15':'최후의 방벽 · 다음 피해 무효'))
- b.logs.push(p.diary[0])
+ b.logs.push(p.diary[0]);const text=m.name+' · '+(heal?'마지막 치유 +15':'최후의 방벽 · 다음 피해 무효');if(b.pack){b.emit(text,0,[],'last28');Object.assign(b.events.at(-1),{kind:'last28',member:m.name,art:skin(m)})}else b.events.push({kind:'last28',member:m.name,art:skin(m),text})
 }

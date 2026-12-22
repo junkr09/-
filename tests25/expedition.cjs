@@ -2,7 +2,7 @@
 // node tests25/expedition.cjs [runs] [seed] [--trace]
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const read=f=>fs.readFileSync(path.join(__dirname,'../docs',f),'utf8')
-const boot=[...['chapter18.js','company.js','frontier.js','expedition.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
+const boot=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
 const dummy=new Proxy(function(){return dummy},{get:(o,k)=>k===Symbol.iterator?function*(){}:k==='length'?0:k==='complete'?false:dummy})
 const options={runs:+process.argv[2]||1000,seed:+process.argv[3]||20261223,trace:process.argv.includes('--trace'),offset:+process.env.RUN_OFFSET||0}
 vm.runInNewContext(boot+'\n('+benchmark.toString()+')(options)',{options,require,console,Element:class{},document:dummy,location:{hash:''},localStorage:{getItem:()=>null},window:dummy,Image:class{style={}},confirm:()=>true,requestAnimationFrame:()=>0,setInterval:()=>0})
@@ -15,8 +15,8 @@ function benchmark({runs,seed,trace,offset}){
  function fight(b){battle=b;b.beginRound();let turns=0;while(!b.finished&&turns++<1000){
   const foes=b.pack?b.alive():[b.enemy];let action,id;
   if(p.casting)action='continue';
-  else if(p.hp<p.maxHp*.53&&countItem(p,'hp'))action='hp';
-  else if(p.mp<=p.maxMp-15&&p.mp<15&&countItem(p,'mp'))action='mp';
+  else if(p.hp<p.maxHp*.53&&['hp28h','hp28m','hp'].some(k=>countItem(p,k)))action=['hp28h','hp28m','hp'].find(k=>countItem(p,k));
+  else if(p.mp<=p.maxMp-15&&p.mp<15&&['mp28h','mp28m','mp'].some(k=>countItem(p,k)))action=['mp28h','mp28m','mp'].find(k=>countItem(p,k));
   else{
    const choices=[];for(const k of [...p.skills.filter(Boolean),...(b.pack&&p.floor>=3&&p.equipment.wand?['staff']:[])]){
     const s=adjusted(p,technique(k));if(!s||s.cost>p.mp)continue;
@@ -44,6 +44,10 @@ function benchmark({runs,seed,trace,offset}){
   // Same shop prices/stock and material costs as the game.
   if(p.gold>=4&&p.kit<p.kitMax){p.gold-=4;p.kit=p.kitMax}
   for(const [k,price,max] of [['bread',4,8],['mp',6,8],['hp',5,6]])while(countItem(p,k)<max&&p.town.stock[k]>0&&p.gold>=price25(p,k,price)+10&&canFit(p,k)){p.gold-=price25(p,k,price);p.town.stock[k]--;addItem(p,k)}
+  // v28 purchases use real gate, stock and price rules; reserve funds for survival.
+  for(const item of potions28.filter(s=>s.gate<=p.floor&&s.heal==='mp'))if(p.gold>item.price+50&&countItem(p,item.id)<2&&canFit(p,item.id)){p.gold-=item.price;addItem(p,item.id)}
+  const books=stock28(p).filter(s=>s.gate<=p.floor&&s.castTurns===0);if(p.gold>200&&books.length){const s=books[0];if(buySpell28(p,s.id)){const slot=[3,4].find(i=>!p.skills[i])||4;equip28(p,s.id,slot)}}
+  if(p.floor>=30&&p.gold>250){const g=gear28.find(g=>g.slot==='robe'&&g.origin==='땅'&&g.tier===(p.floor>=65?2:1));if(g&&!p.gear?.robe?.catalog28&&buyGear28(p,g.id))gear()}
   const tier=p.town.tier,price=tier===1?21:48,power=tier===1?5:8+tier*2;
   if(p.gold>=price+15&&power>(p.weapon?.power||0)){p.gold-=price;p.weapon={name:tier===1?'구리 별지팡이':'청금석 지팡이',power,plus:0};p.equipment.wand=p.weapon.name}
   for(const g of p.armory){if(g.seal&&p.gold>=2){p.gold-=2;g.seal=false}if(g.bad&&p.gold>=5){p.gold-=5;g.bad=false}}gear()

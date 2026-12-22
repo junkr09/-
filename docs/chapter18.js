@@ -217,7 +217,8 @@ function depthBalance27(b){
  const f=b.p.floor;
  if(f===100&&b.units.some(u=>u.depth===100))return;
  const d=Math.max(0,(f-10)/90);
- const hp=1+.6*d+5.3*d*d, power=1+.35*d+1.8*d*d;
+ const late=Math.max(0,(f-65)/35);
+ const hp=(1+.6*d+5.3*d*d)*(1-.21*late), power=(1+.35*d+1.8*d*d)*(1-.21*late);
  b.power181=(b.power181||1)*power;
  for(const u of b.units){const step=u.phase?2:1;u.maxHp=u.hp=Math.max(step,Math.round(u.maxHp*hp/step)*step)}
 }

@@ -1,7 +1,7 @@
 // 저장소 루트에서 node tests25/frontier.cjs 로 실행. 화면을 제외한 실제 게임 로직을 사용한다.
 const fs=require('node:fs'),path=require('node:path')
 const read=f=>fs.readFileSync(path.join(__dirname,'../docs',f),'utf8')
-const boot=[...['chapter18.js','company.js','frontier.js','expedition.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
+const boot=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
 const vm=require('node:vm')
 const suite='('+cases.toString()+')()'
 vm.runInNewContext(boot+'\n'+suite,{require,console,...stubs()})

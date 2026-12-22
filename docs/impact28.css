@@ -1,0 +1,17 @@
+.fx28{position:absolute;inset:0;width:100%;height:100%;z-index:38;pointer-events:none;image-rendering:pixelated}
+.cinema28{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;text-align:center;padding:24px;color:#ffe9b3;background:radial-gradient(ellipse at center,#382347,#080915 72%);animation:cinema28 2.4s both;pointer-events:none}
+.cinema28 h2{font-size:clamp(25px,6vw,48px);letter-spacing:.12em;margin:12px 0;color:#ffe9b3}.cinema28 p{font-size:clamp(14px,3vw,20px);color:#e6d9f0}
+.seal28{margin:auto;font-size:64px;line-height:110px;width:110px;height:110px;border:2px solid #dfb875;border-radius:50%;box-shadow:0 0 30px #aa75e266;animation:seal28 2s both}
+@keyframes cinema28{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}@keyframes seal28{0%{transform:scale(.5) rotate(-30deg);opacity:0}35%,85%{opacity:1}100%{transform:scale(1.1) rotate(40deg);opacity:.8}}
+.calm28,.calm28 .seal28{animation:none}
+@media(prefers-reduced-motion:reduce){.cinema28,.seal28{animation:none}}
+#tools{flex-wrap:wrap;gap:5px}
+#fxSettings28{white-space:nowrap}
+#mage,.friend img,.drop.troop canvas{transform-origin:center bottom}
+[data-fx28=normal] #battleScene:not(.hidden) #mage,[data-fx28=normal] #battleScene:not(.hidden) .friend img{animation:breathe28 2.6s ease-in-out infinite}
+@keyframes breathe28{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.98) translateY(1px)}}
+[data-fx28=low] .drop canvas,[data-fx28=off] .drop canvas{animation:none!important}
+@media(prefers-reduced-motion:reduce){#mage,.friend img,.drop canvas{animation:none!important}}
+.cinemaSprite28{width:clamp(90px,24vw,180px);height:clamp(90px,24vw,180px);object-fit:contain;image-rendering:pixelated;margin:-88px auto 0;z-index:1;filter:drop-shadow(0 0 10px #e2b77888);animation:heroRise28 1.3s both}
+@keyframes heroRise28{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+.calm28 .cinemaSprite28{animation:none}
