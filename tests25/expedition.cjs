@@ -2,7 +2,7 @@
 // node tests25/expedition.cjs [runs] [seed] [--trace]
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const read=f=>fs.readFileSync(path.join(__dirname,'../docs',f),'utf8')
-const boot=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
+const boot=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js','world30.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
 const dummy=new Proxy(function(){return dummy},{get:(o,k)=>k===Symbol.iterator?function*(){}:k==='length'?0:k==='complete'?false:dummy})
 const options={runs:+process.argv[2]||1000,seed:+process.argv[3]||20261223,trace:process.argv.includes('--trace'),offset:+process.env.RUN_OFFSET||0}
 vm.runInNewContext(boot+'\n('+benchmark.toString()+')(options)',{options,require,console,Element:class{},document:dummy,location:{hash:''},localStorage:{getItem:()=>null},window:dummy,Image:class{style={}},confirm:()=>true,requestAnimationFrame:()=>0,setInterval:()=>0})
