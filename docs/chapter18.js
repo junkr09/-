@@ -7,10 +7,10 @@ function draw18(c,u){
  const index=art18.indexOf(['chief','knight'].includes(u.elite)?u.elite:u.kind)
  if(index<0)return (u.race?soldier:blob)(c,u)
  function paint(){
-  const size=index===8||index===21?144:index===0?96:72
+  const size=144 // 원본 시트는 일반 몬스터와 보스 모두 144px 정사각형
   c.width=c.height=size
-  const d=(144-size)/2
-  c.getContext('2d').drawImage(sheet18,index%5*144+d,Math.floor(index/5)*144+d,size,size,0,0,size,size)
+  const col=index%5,row=Math.floor(index/5)
+  c.getContext('2d').drawImage(sheet18,col*size,row*size,size,size,0,0,size,size)
   if(u.phase===2)c.style.filter='drop-shadow(0 0 5px #ff375a) brightness(1.18)'
  }
  if(sheet18.naturalWidth)paint()
