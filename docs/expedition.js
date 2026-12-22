@@ -11,25 +11,16 @@ function history17(x,m,reason){
 function archive17(){
  modal('지난 동료들',p.past.map(a=>a.name+' · '+a.lineage+' '+a.job+' Lv.'+a.level+'\n'+a.team+' · '+a.from+'층 → '+a.to+'층 · '+a.wins+'승\n'+a.time+' · '+a.reason).join('\n\n')||'아직 헤어진 동료가 없어.',[['수첩으로',journal]])
 }
-function hub17(x){return x.floor>10?10:5}
+function hub17(x){return Math.max(5,5*Math.floor((x.floor-1)/5))}
 function board17(x){
- return x.floor===10?[
- ['knife','단검 고블린 1명',1,55,'쉬움'],['blade','장검병 1명',1,55,'쉬움'],
- ['rear6','후열 사수 4명',4,95,'중간'],['all6','몬스터 10명',10,105,'중간'],
- ['red','붉은 송곳니 라칸 처치',1,160,'어려움'],['ash','잿빛 기사 모르트 처치',1,175,'어려움']
- ]:missions
-}
-function limit17(a,f,rng){
- if(f===11){
-  let group=a.filter(r=>r.type==='normal').slice(0,5)
-  group.forEach((r,i)=>{r.monster=true;r.foes=i%2?['blade','bonebow']:['knife','archer'];if(i<2)r.elite=i?'ash':'red'})
+ if(x.floor>=10&&x.floor<100){
+ const f=x.floor+1,g=60+x.floor
+ return [['승리','전투 2회 승리',2,g,'쉬움'],['all6','적 5마리 처치',5,g,'쉬움'],['rear6','후열 4마리 처치',4,g*2,'중간'],['승리5','전투 5회 승리',5,g*2,'중간'],['red','정예 '+forms['d'+f].name+' 처치',1,g*3,'어려움'],['ash','정예 '+forms['d'+(f+1)].name+' 처치',1,g*3,'어려움']]
  }
- let pool=a.filter(r=>r.monster&&!r.elite),excess=a.filter(r=>r.monster||r.type==='bandit').length-10
- while(excess-->0){let r=pool.splice(Math.floor(rng()*pool.length),1)[0];r.monster=false;delete r.foes}
- return a
+ return missions
 }
 function meet17(id){
- if(p.met[p.floor]||rooms[id].visited||rooms[id].type!=='normal'||rooms[id].monster||p.floor===10)return false
+ if(p.met[p.floor]||rooms[id].visited||rooms[id].type!=='normal'||rooms[id].monster||p.floor%10===0)return false
  if(p.encounters[p.floor]===undefined)p.encounters[p.floor]=Math.random()<.4
  if(!p.encounters[p.floor])return false
  p.met[p.floor]=true
