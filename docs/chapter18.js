@@ -93,7 +93,7 @@ function skill18(b,u){
   }
   if(turn%3===2&&u.mp>=3){
    u.pending=king?'왕의 분쇄':'영혼 수확'
-   b.emit(u.name+' · 다음 행동에 '+u.pending+'!',u.id,[],'charge');return
+   b.emit(u.name+' · 마력을 모은다',u.id,[],'charge');return
   }
   return king?[rage?'광폭 철퇴':'곤봉 강타',rage?9:6]:[rage?'심연의 창':'암흑탄',rage?21:15,true]
  }
@@ -101,10 +101,10 @@ function skill18(b,u){
   u.mp-=5;return u.elite==='chief'?['광폭 참격',17]:['대지 분쇄',19]
  }
  if(['hunter','archer','bonebow'].includes(u.kind)){
-  if(turn%3===2){b.emit(u.name+' 조준 · 다음 행동에 정밀 사격',u.id,[],'charge');return}
+  if(turn%3===2){b.emit(u.name+' · 자세를 가다듬는다',u.id,[],'charge');return}
   return turn%3===0?['정밀 사격',u.atk+5]:['hunter'===u.kind?'사냥 화살':'화살',u.atk]
  }
- if(u.kind==='storm'&&odd){b.emit('번개 슬라임 · 다음 행동에 낙뢰',u.id,[],'charge');return}
+ if(u.kind==='storm'&&odd){b.emit('번개 슬라임 · 마력이 일렁인다',u.id,[],'charge');return}
  return ({
  green:['몸통박치기',5],storm:['낙뢰',9,true],ice:odd?['서리',3,true]:['몸통박치기',4],
  fire:odd?['불씨',3,true]:['몸통박치기',4],knife:odd?['단검 찌르기',4]:['급소 베기',6],
