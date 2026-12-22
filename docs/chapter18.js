@@ -79,14 +79,14 @@ function phase18(b,u){
  if(u.phase!==1||u.hp>u.maxHp/2)return
  u.phase=2;if(u.kind==='lich')u.defense+=16;u.ready18=false;u.turn=0;u.speed+=2;u.skip=null
  u.pending=u.special|| (u.kind==='king'?'왕의 분쇄':'영혼 수확')
- b.emit('Ⅱ 페이즈 · '+u.name+' 행동속도 +2 '+(u.kind==='lich'?'방어 +16':'')+' · 다음 행동에 '+u.pending,u.id,[],'phase')
+ b.emit('Ⅱ 페이즈 · '+u.name+' 행동속도 +2 '+(u.kind==='lich'?'방어 +16':'')+' · 마력 집중',u.id,[],'phase')
 }
 function skill18(b,u){
  if(u.depth)return move20(b,u)
  const turn=u.turn,odd=turn%2
  if(u.phase){
   const king=u.kind==='king',rage=u.phase===2
-  if(u.pending&&!u.ready18){b.emit(u.name+' · '+u.pending+' 준비',u.id,[],'charge');return}
+  if(u.pending&&!u.ready18){b.emit(u.name+' · 마력 집중',u.id,[],'charge');return}
   if(u.pending){u.ready18=false;
    const move=u.pending;u.pending=null;u.mp=Math.max(0,u.mp-3)
    return [move,king?14:31,!king]
@@ -182,7 +182,7 @@ function move20(b,u){
   return [u.special,Math.round(power*(rage?1.95:1.65)),spell]
  }
  if((u.phase||u.elite)&&u.turn%(rage?2:3)===1&&u.mp>=3){
-  u.pending=u.special;b.emit(u.name+' · 다음 행동에 '+u.special,u.id,[],'charge');return
+  u.pending=u.special;b.emit(u.name+' · 마력을 모은다',u.id,[],'charge');return
  }
  if(!u.phase&&!u.elite&&u.turn%2===0)return [u.special,Math.round(power*1.34),spell]
  return [rage?'광폭 연격':spell?u.element+'탄':'강타',Math.round(power*(rage?1.22:1)),spell]
