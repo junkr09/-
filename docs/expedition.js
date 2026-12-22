@@ -3,7 +3,7 @@ function clock17(x){
  const t=x.minutes??480
  return (1+Math.floor(t/1440))+'일차 '+String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
 }
-function tick17(x,n){x.minutes=(x.minutes??480)+n}
+function tick17(x,n){x.minutes=(x.minutes??480)+n;for(const k of Object.keys(x.frontier?.groups||{}))group25(x,k)}
 function night17(x){let h=Math.floor((x.minutes??480)/60)%24;return h>=20||h<6}
 function history17(x,m,reason){
  (x.past??=[]).unshift({name:m.name,job:m.job,level:m.level,lineage:m.lineage,from:m.joinedAt||'?',to:x.floor,time:clock17(x),reason,wins:m.wins-(m.joinWins||0),team:x.team||'자유 원정대'})
@@ -23,12 +23,15 @@ function meet17(id){
  if(p.met[p.floor]||rooms[id].visited||rooms[id].type!=='normal'||rooms[id].monster||p.floor%10===0)return false
  if(p.encounters[p.floor]===undefined)p.encounters[p.floor]=Math.random()<.4
  if(!p.encounters[p.floor])return false
+ 
+ const teams=[...originalTeams,'새벽별 탐사대'].filter(v=>v!==p.team)
+ const group=pick16(teams.filter(k=>Math.abs(group25(p,k).floor-p.floor)<=2)),next=()=>visit(id,true)
+ if(!group)return false
  p.met[p.floor]=true
- const group=pick16([...originalTeams,'새벽별 탐사대'].filter(v=>v!==p.team)),next=()=>visit(id,true)
  modal('횃불 너머의 원정대',group+'의 정찰병이 길을 묻는다. “잠깐 쉬어 갈래? 우린 계단 위치를 알고 있어.”',[
- ['식량 1개와 길 정보를 교환',()=>{consume('bread');rooms.find(r=>r.type==='stairs').marked=true;note16(group+'에게서 계단 위치를 들었다.');next()},!countItem(p,'bread')],
+ ...encounter25(group,next),['식량 1개와 길 정보를 교환',()=>{consume('bread');rooms.find(r=>r.type==='stairs').marked=true;note16(group+'에게서 계단 위치를 들었다.');next()},!countItem(p,'bread')],
  ['함께 휴식 · 1시간',()=>{tick17(p,60);for(const m of p.party)mood(m,1,5,'다른 원정대와 쉬었다');p.mental=Math.min(100,p.mental+8);next()}],
- ['물자 거래 · 5G로 식량 1개',()=>{if(p.gold>=5&&addItem(p,'bread')){p.gold-=5;note16(group+'와 물자를 거래했다.')}next()},p.gold<5||!canFit(p,'bread')],
+ ['물자 거래 · 5G로 식량 1개',()=>{if(p.gold>=5&&addItem(p,'bread')){p.gold-=5;world25(p).trade++;note16(group+'와 물자를 거래했다.')}next()},p.gold<5||!canFit(p,'bread')],
  ['탐험 기록 교환',()=>{p.mental=Math.min(100,p.mental+4);const books=p.books23??=[];if(Math.random()<.25){const book=books23.find(v=>!books.includes(v));if(book){books.push(book);note16(group+'에게서 '+book+'을 얻었다.')}}next()}],
  ...p.left.filter(m=>m.hp>0&&!m.hire&&!p.party.some(v=>v.uid===m.uid)).slice(0,1).map(m=>[m.name+'와 재회 · 재합류 제안',()=>{if(p.party.length<4&&m.trust>=40){p.left=p.left.filter(v=>v!==m);p.party.push(m);mood(m,5,5);note16(m.name+'와 다시 합류했다.')}else note16(m.name+'와 인사를 나눴다.');next()},p.party.length>=4]),
  ['인사만 하고 이동',next]])
