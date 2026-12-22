@@ -9,6 +9,8 @@ function fxSound28(element,phase){const [,hz]=palette28(element);if(phase==='cha
 function actorMotion28(el,phase){if(!el?.animate||fxMode28==='off')return;const k=phase==='dodge'?[{transform:'none'},{transform:'translateX(-8px) skewX(-7deg)',opacity:.7},{transform:'none',opacity:1}]:phase==='victory'?[{transform:'none'},{transform:'translateY(-9px)'},{transform:'none'}]:phase==='charge'?[{transform:'none'},{transform:'translateY(-4px) scale(.96,1.04)'},{transform:'none'}]:phase==='shot'?[{transform:'none'},{transform:'translateX(-4px)'},{transform:'translateX(6px) scale(1.05,.95)'},{transform:'none'}]:[{filter:'brightness(1)'},{filter:'brightness(2.2)',transform:'translateX(3px)'},{filter:'none',transform:'none'}];el.animate(k,{duration:phase==='charge'?450:320})}
 async function effect28(stage,source,targets,element,phase,opts={}){
  const valid=targets.filter(Boolean);if(!stage||!source)return;
+ if(phase==='shot'&&opts.melee&&valid[0]&&fxMode28!=='off'&&source.animate){const a=source.getBoundingClientRect(),b=valid[0].getBoundingClientRect(),dx=(b.left+b.width/2-a.left-a.width/2)*.8,dy=(b.top+b.height/2-a.top-a.height/2)*.8;const duration=440/(typeof speed30==='function'?speed30():1);source.animate([{transform:'translate(0,0)'},{transform:'translate('+dx+'px,'+dy+'px)',offset:.45},{transform:'translate('+dx+'px,'+dy+'px)',offset:.6},{transform:'translate(0,0)'}],{duration});await pause(440);return}
+ 
  fxSound28(element,phase);actorMotion28(source.querySelector?.('canvas,img')||source,phase==='impact'?'hit':phase);
  if(fxMode28==='off'){await pause(phase==='charge'?260:phase==='impact'?130:200);return}
  const bounds=stage.getBoundingClientRect();if(!bounds.width||!bounds.height)return;
@@ -16,7 +18,7 @@ async function effect28(stage,source,targets,element,phase,opts={}){
  const ctx=canvas.getContext('2d');if(!ctx){canvas.remove();return}
  const pt=(el)=>{const r=el.getBoundingClientRect();return [(r.left+r.width*.5-bounds.left)*320/bounds.width,(r.top+r.height*.58-bounds.top)*180/bounds.height]};
  const [sx,sy]=pt(source),points=valid.length?valid.map(pt):[[sx,sy]], [ink]=palette28(element);
- const low=reduced28(),count=low?9:26,ms=low?{charge:380,shot:430,impact:300}[phase]:{charge:650,shot:560,impact:430}[phase];
+ const low=reduced28(),count=low?9:26,ms=(low?{charge:380,shot:430,impact:300}[phase]:{charge:650,shot:560,impact:430}[phase])/(typeof speed30==='function'?speed30():1);
  const index=elements28.findIndex(e=>e[0]===element),mode=index%5,vertices=3+(Math.max(0,index)%7);
  function ring(x,y,r,t){ctx.save();ctx.translate(x,y);ctx.scale(1,.52);ctx.rotate(t);ctx.strokeStyle=ink;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();ctx.beginPath();for(let i=0;i<vertices;i++){const a=i*Math.PI*2/vertices,px=Math.cos(a)*r*.8,py=Math.sin(a)*r*.8;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.stroke();ctx.restore()}
  function pixel(x,y,n){ctx.fillRect(Math.round(x),Math.round(y),n,n)}
