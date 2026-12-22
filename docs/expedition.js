@@ -28,6 +28,9 @@ function meet17(id){
  modal('횃불 너머의 원정대',group+'의 정찰병이 길을 묻는다. “잠깐 쉬어 갈래? 우린 계단 위치를 알고 있어.”',[
  ['식량 1개와 길 정보를 교환',()=>{consume('bread');rooms.find(r=>r.type==='stairs').marked=true;note16(group+'에게서 계단 위치를 들었다.');next()},!countItem(p,'bread')],
  ['함께 휴식 · 1시간',()=>{tick17(p,60);for(const m of p.party)mood(m,1,5,'다른 원정대와 쉬었다');p.mental=Math.min(100,p.mental+8);next()}],
+ ['물자 거래 · 5G로 식량 1개',()=>{if(p.gold>=5&&addItem(p,'bread')){p.gold-=5;note16(group+'와 물자를 거래했다.')}next()},p.gold<5||!canFit(p,'bread')],
+ ['탐험 기록 교환',()=>{p.mental=Math.min(100,p.mental+4);const books=p.books23??=[];if(Math.random()<.25){const book=books23.find(v=>!books.includes(v));if(book){books.push(book);note16(group+'에게서 '+book+'을 얻었다.')}}next()}],
+ ...p.left.filter(m=>m.hp>0&&!m.hire&&!p.party.some(v=>v.uid===m.uid)).slice(0,1).map(m=>[m.name+'와 재회 · 재합류 제안',()=>{if(p.party.length<4&&m.trust>=40){p.left=p.left.filter(v=>v!==m);p.party.push(m);mood(m,5,5);note16(m.name+'와 다시 합류했다.')}else note16(m.name+'와 인사를 나눴다.');next()},p.party.length>=4]),
  ['인사만 하고 이동',next]])
  return true
 }
