@@ -19,7 +19,7 @@ function market25(x,r=Math.random){
 }
 function price25(x,id,c){
  const w=world25(x)
- return Math.max(3,c+market25(x).prices[id]+(w.rep[1]<0?1:0)-(w.rep[1]>=20||w.favor[3]>=5?1:0))
+ return Math.max(3,c-(perk26(x,'상인 기질')?1:0)+market25(x).prices[id]+(w.rep[1]<0?1:0)-(w.rep[1]>=20||w.favor[3]>=5?1:0))
 }
 function outfit25(x){
  const gear=[x.equipment.wand&&x.weapon,...Object.values(x.gear||{})].filter(Boolean)
@@ -82,7 +82,7 @@ function questGoal25(m,b){
 }
 const goals25={탱커:'엄호 성공',딜러:'공격 적중',힐러:'치유 성공',궁수:'후열 타격',마법사:'2라운드 이상 전투에서 적중',암살자:'마무리 일격'}
 function link25(b,m,v,t,s){
- const w=world25(b.p);w.links++
+ const w=world25(b.p);w.links++;recall(m,v.name+"와 연계했다");recall(v,m.name+"와 연계했다")
  const jobs=[m.job,v.job]
  let title='협공'
  if(jobs.includes('힐러')){title='회복의 빛';m.hp=Math.min(m.maxHp,m.hp+4)}
@@ -108,7 +108,7 @@ function hub25(msg=''){
   q.paid=true;w.orders++;p.gold+=q.gold;prestige25(w,q.i,12);prestige25(w,(q.i+1)%3,-3);hub25('평판 +12 · 경쟁 세력 -3')
  }])
  if(p.floor<100&&(!q||p.floor>=q.from+5&&(q.paid||q.n<q.goal)))['전투 3승','식량 3개 납품','정예 또는 보스 1승'].forEach((title,i)=>{
-  const gold=[24,19,32][i]+2*rank+t.tier+(w.rep[i]<0?-4:w.rep[i]>=20?4:0)
+  const gold=[24,19,32][i]+Math.min(10,Math.floor(w.boss/2))+2*rank+t.tier+(w.rep[i]<0?-4:w.rep[i]>=20?4:0)
   choices.push([guilds25[i]+' · '+title+' / '+gold+'G',()=>{
    if(!confirm('다음 안전지대까지 세력 의뢰는 하나만 받을 수 있어요. 수락할까요?'))return hub25()
    w.order={from:p.floor,title,i,gold,n:0,goal:[3,3,1][i]};hub25('계약 완료')
@@ -133,7 +133,7 @@ function meeting25(m,next){
  if(tired){tick17(p,60);m.hp=Math.min(m.maxHp,m.hp+10)}else{p.gold-=4;m.wallet+=4}
  mood(m,3,6);end(tired?'휴식을 보장받았다':'장비 수당을 받았다')},!tired&&p.gold<4]]
  if(rival)opts.push([rival.name+'와 호흡 맞추기 · 1시간',()=>{tick17(p,60);bond(m,rival,2);mood(m,1,2);end(rival.name+'와 협력하기로 했다')}])
- opts.push(['나중에',next]);modal(m.name+'의 제안',tired?'“잠깐 쉬었다 가면 좋겠어.”':'“장비를 바꿀 돈을 모으고 있어.”',opts)
+ opts.push(['나중에',next]);speech26(m,null,m.name+'의 제안',tired?'“잠깐 쉬었다 가면 좋겠어.”':'“장비를 바꿀 돈을 모으고 있어.”',opts)
 }
 function auction25(){
  const t=market25(p),w=world25(p)

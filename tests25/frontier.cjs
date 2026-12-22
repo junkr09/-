@@ -1,14 +1,14 @@
 // 저장소 루트에서 node tests25/frontier.cjs 로 실행. 화면을 제외한 실제 게임 로직을 사용한다.
 const fs=require('node:fs'),path=require('node:path')
 const read=f=>fs.readFileSync(path.join(__dirname,'../docs',f),'utf8')
-const boot=[...['chapter18.js','frontier.js','expedition.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
+const boot=[...['chapter18.js','company.js','frontier.js','expedition.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
 const vm=require('node:vm')
 const suite='('+cases.toString()+')()'
 vm.runInNewContext(boot+'\n'+suite,{require,console,...stubs()})
 function stubs(){
 const ctx={}
 const dummy=new Proxy(function(){return dummy},{get:(o,k)=>k===Symbol.iterator?function*(){}:k==='length'?0:k==='complete'?false:dummy})
-ctx.Element=class{};ctx.document=dummy;ctx.location={hash:''};ctx.localStorage={getItem:()=>null};ctx.window=dummy;ctx.Image=class{};ctx.confirm=()=>true;ctx.requestAnimationFrame=()=>0
+ctx.Element=class{};ctx.document=dummy;ctx.location={hash:''};ctx.localStorage={getItem:()=>null};ctx.window=dummy;ctx.Image=class{style={transform:""}};ctx.confirm=()=>true;ctx.requestAnimationFrame=()=>0
 ctx.setInterval=()=>0;
 return ctx}
 function cases(){
@@ -77,4 +77,27 @@ for(let i=0;i<1000;i++){
  ;(left25[i%5]??=[]).push(battle.units[0].hp/battle.units[0].maxHp)
 }
 console.log('1000',won25,left25.map(a=>a.sort((a,b)=>a-b).slice(0,4).map(v=>Math.round(v*100)).join(',')))
+fresh(5);arrival(p,5);p.party=p.town.candidates.slice(0,4)
+delete p.company26;prepare(p)
+const [a26,b26]=p.party
+assert(a26.past26.length&&perks26[a26.perk26])
+const before26=p.company26.log.length;prepare(p);assert.equal(before26,p.company26.log.length)
+a26.trust=20;b26.trust=95
+tactic26(()=>{});tap('생존');assert.equal(a26.plan26,'자율');assert.equal(b26.plan26,'생존')
+assert(p.company26.talk.length)
+p.atHub=false;p.floor=6;rooms=generateDungeon(Math.random,6);room=0
+p.camp=6;p.frontier.dust=1;p.kit=1
+camp16();tap('정비');assert.equal(p.kit,2);assert(campOptions26()[3][2])
+talk26(a26,()=>{});tap('선물');assert.equal(p.company26.care,1)
+const trial26=JSON.parse(JSON.stringify(p));prepare(trial26);assert.deepEqual(p.company26,trial26.company26)
+const arr26=[{type:'normal',monster:true,foes:['axe','hunter'],links:{right:1}},{type:'normal',monster:false,links:{left:0}},{type:'normal',monster:true,foes:['guard'],elite:'chief',links:{}},{type:'normal',visited:true,defeated:true,links:{}}]
+p.company26.trail=2;roam26(p,arr26,null,()=>.99);assert(arr26[1].monster&&!arr26[0].monster);assert.equal(arr26[2].elite,'chief');assert(arr26[3].defeated)
+for(let f=6;f<=100;f++){
+ p.floor=f;const rs=generateDungeon(Math.random,f)
+ const fixed=rs.filter(r=>r.type!=='normal'||r.elite||r.gate20),old=JSON.stringify(fixed)
+ for(let j=0;j<60;j++)roam26(p,rs,null)
+ assert.equal(JSON.stringify(fixed),old)
+ for(const v of rs)if(v.type==='normal'&&v.monster&&v.foes)assert(v.foes.length>=1&&v.foes.length<=5)
+}
+console.log('v26 migration, tactics, camp, memory, ecology OK')
 }

@@ -6,7 +6,8 @@ function clock17(x){
 function tick17(x,n){x.minutes=(x.minutes??480)+n;for(const k of Object.keys(x.frontier?.groups||{}))group25(x,k)}
 function night17(x){let h=Math.floor((x.minutes??480)/60)%24;return h>=20||h<6}
 function history17(x,m,reason){
- (x.past??=[]).unshift({name:m.name,job:m.job,level:m.level,lineage:m.lineage,from:m.joinedAt||'?',to:x.floor,time:clock17(x),reason,wins:m.wins-(m.joinWins||0),team:x.team||'자유 원정대'})
+ record26(x,m.name+" · "+reason,m);
+ ;(x.past??=[]).unshift({name:m.name,job:m.job,level:m.level,lineage:m.lineage,from:m.joinedAt||'?',to:x.floor,time:clock17(x),reason,wins:m.wins-(m.joinWins||0),team:x.team||'자유 원정대'})
 }
 function archive17(){
  modal('지난 동료들',p.past.map(a=>a.name+' · '+a.lineage+' '+a.job+' Lv.'+a.level+'\n'+a.team+' · '+a.from+'층 → '+a.to+'층 · '+a.wins+'승\n'+a.time+' · '+a.reason).join('\n\n')||'아직 헤어진 동료가 없어.',[['수첩으로',journal]])
@@ -33,7 +34,7 @@ function meet17(id){
  ['함께 휴식 · 1시간',()=>{tick17(p,60);for(const m of p.party)mood(m,1,5,'다른 원정대와 쉬었다');p.mental=Math.min(100,p.mental+8);next()}],
  ['물자 거래 · 5G로 식량 1개',()=>{if(p.gold>=5&&addItem(p,'bread')){p.gold-=5;world25(p).trade++;note16(group+'와 물자를 거래했다.')}next()},p.gold<5||!canFit(p,'bread')],
  ['탐험 기록 교환',()=>{p.mental=Math.min(100,p.mental+4);const books=p.books23??=[];if(Math.random()<.25){const book=books23.find(v=>!books.includes(v));if(book){books.push(book);note16(group+'에게서 '+book+'을 얻었다.')}}next()}],
- ...p.left.filter(m=>m.hp>0&&!m.hire&&!p.party.some(v=>v.uid===m.uid)).slice(0,1).map(m=>[m.name+'와 재회 · 재합류 제안',()=>{if(p.party.length<4&&m.trust>=40){p.left=p.left.filter(v=>v!==m);p.party.push(m);mood(m,5,5);note16(m.name+'와 다시 합류했다.')}else note16(m.name+'와 인사를 나눴다.');next()},p.party.length>=4]),
+ ...p.left.filter(m=>m.hp>0&&!m.hire&&!p.party.some(v=>v.uid===m.uid)).slice(0,1).map(m=>[m.name+'와 재회 · 재합류 제안',()=>{if(p.party.length<4&&m.trust>=40){p.left=p.left.filter(v=>v!==m);p.party.push(m);m.joinedAt=p.floor;m.joinWins=m.wins;record26(p,m.name+" 재합류",m);mood(m,5,5);note16(m.name+'와 다시 합류했다.')}else note16(m.name+'와 인사를 나눴다.');next()},p.party.length>=4]),
  ['인사만 하고 이동',next]])
  return true
 }
