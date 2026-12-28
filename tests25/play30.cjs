@@ -26,10 +26,15 @@ function checks(){
  camp16();choose('식사');assert.equal(p.satiety,50);assert.equal(countItem(p,'bread'),n-1);choose('계속')
  choose('고기');assert.equal(p.camp,7);choose('야영지를');assert(!p.camp)
  first.trust=100;first.satiety=100;const before=countItem(p,'bread');shareFood30(first);assert.equal(first.rations30,0);assert.equal(countItem(p,'bread'),before+1)
+ last.rations30=1;last.satiety=30;hunger(p,2);assert(last.satiety>60);assert.equal(last.rations30,0)
  first.satiety=1;hunger(p,2);assert(first.faint30);assert(!feed(first));p.gold=100;rest(p,1,()=>.5);assert(!first.faint30)
  const fight=new Pack(p,['green'],()=>0),u=fight.units[0]
  u.hp=u.maxHp=100
  ailment30(fight,u,'불');ailment30(fight,u,'독');tickDamage30(fight,u);assert.equal(u.hp,92)
  for(let i=0;i<4;i++)tickDamage30(fight,u);assert.equal(u.hp,70)
+ const original=first.hp
+ first.wallet=100;first.bonus=12;first.trait='용감';shopping();assert(!first.broken)
+ const injured=new Pack(p,['green'],()=>0);first.hp=1;moraleWin(injured);assert(first.injury);first.hp=original
+ const solo=new Battle(p,()=>.5,true);solo.enemy.hp=1;solo.enemy.flame30=2;solo.enemyTurn();assert(solo.won)
  console.log('recruiting, council, quests, camp, sharing, hunger, rest and damage OK')
 }
