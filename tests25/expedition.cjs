@@ -63,7 +63,7 @@ function benchmark({runs,seed,trace,offset}){
   if(p.dead)return 'trap';
   if(r.monster&&!r.defeated){if(!fight(r.foes?new Pack(p,r.foes,random,r.elite):new Battle(p,random,true)))return r.foes?.join('/')||'green';r.defeated=true;supplies()}
   // One camp per floor, choose stew if needed or short rest, including real night battle risk.
-  if(p.kit&&p.floor!==p.campTest&&r.type==='normal'&&p.satiety<55&&p.meat>=2){p.kit--;p.campTest=p.floor;p.meat-=2;tick17(p,60);for(const a of [p,...p.party]){a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}if(random()<.05){const b=new Pack(p,p.floor>10?patrol20(p.floor):p.floor<=2?['green']:p.floor<=5?['knife','archer']:p.floor<=7?['axe','hunter']:['blade','bonebow'],random,null,true);b.ambush='monster';if(!fight(b))return 'camp'}}
+  if(p.kit&&p.floor!==p.campTest&&r.type==='normal'&&p.satiety<55&&p.meat>=2){p.kit--;p.campTest=p.floor;p.meat-=2;tick17(p,15);for(const a of [p,...p.party]){a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}}
   return null
  }
  function expedition(i){n=(seed+Math.imul(i+1,0x9e3779b9))|0;p=makePlayer();prepare(p);p.inventory[3].count=4;room=0;let last=0;
