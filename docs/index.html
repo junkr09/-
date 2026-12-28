@@ -615,7 +615,7 @@ this.round=0;this.first='';this.finished=false;this.won=false;this.events=[];thi
  }
  end(win){if(this.finished)return;
  if(win){victory(this);this.pending=!!(this.gold&&this.p.party.length&&!this.night)}
- this.finished=true;this.won=win;this.p.casting=null;hunger(this.p,2*this.round);if(win){if(!this.night)moraleWin(this);if(this.night){this.reward=0;this.growth=[];this.gold=0;return}this.reward=xpReward(this.p.level,this.squad?.level??(this.pack?(this.p.floor||2):1),this.base);let growth=this.growth=grantRewards(this.p,this.rng,this.base,this.pending?0:this.gold,this.squad?.level??(this.pack?(this.p.floor||2):1));this.log('승리! '+this.reward+' EXP와 '+this.gold+'G 획득');for(let g of growth)this.log(`레벨 업! ${describe(g)} 증가`);}else this.log('영구 사망 · 게임 오버');}
+ this.finished=true;this.won=win;this.p.casting=null;hunger(this.p,1.25*this.round);if(win){if(!this.night)moraleWin(this);if(this.night){this.reward=0;this.growth=[];this.gold=0;return}this.reward=xpReward(this.p.level,this.squad?.level??(this.pack?(this.p.floor||2):1),this.base);let growth=this.growth=grantRewards(this.p,this.rng,this.base,this.pending?0:this.gold,this.squad?.level??(this.pack?(this.p.floor||2):1));this.log('승리! '+this.reward+' EXP와 '+this.gold+'G 획득');for(let g of growth)this.log(`레벨 업! ${describe(g)} 증가`);}else this.log('영구 사망 · 게임 오버');}
 }
 
 // 속성별 첫 행동과 다음 행동을 번갈아 사용한다. 적 번호는 처치 뒤에도 유지한다.
@@ -1149,7 +1149,7 @@ const villagers=[
 let dialogue='welcome';
 let store=-1;
 function partyInfo(){
- return (p.party||[]).map(m=>m.name+'('+(title21(m))+')'+(m.faint30?'[허기 기절 · 여관 숙박]':'')+(m.broken?'[무기 파손 · 야영 정비 또는 대장간 교체]':'')+'\u00a0'+m.hp+'/'+m.maxHp).join('　')+quests(p).filter(q=>!q.paid).map(q=>'　◇ '+q.title+' '+q.progress+'/'+q.goal+(expired(p,q)?' · 수행 기한 종료':q.progress>=q.goal?' · 완료 ('+q.due+'층 정산)':'')).join('')
+ return (p.party||[]).map(m=>m.name+'('+(title21(m))+')'+(m.faint30?'[허기 기절 · 여관 숙박]':m.satiety<=20?'[허기 '+m.satiety+']':'')+(m.broken?'[무기 파손 · 야영 정비 또는 대장간 교체]':'')+'\u00a0'+m.hp+'/'+m.maxHp).join('　')+quests(p).filter(q=>!q.paid).map(q=>'　◇ '+q.title+' '+q.progress+'/'+q.goal+(expired(p,q)?' · 수행 기한 종료':q.progress>=q.goal?' · 완료 ('+q.due+'층 정산)':'')).join('')
 }
 function town(i=-1,msg='',mode='welcome'){
  if(p.surface30&&i<0)return surface30();
@@ -1475,7 +1475,7 @@ function visit(id,ready=false){if(p.atHub||suspended||eventOpen||over||battle||b
  if(p.cool)p.cool--;else if(p.party.length&&chance16(rooms[id].visited?5:night17(p)?48:35)){p.cool=1;return chat16(100,()=>visit(id,true),true)}
  if(p.left[0]?.hp>0&&p.left[0].trust>=40&&!p.left[0].hire&&p.party.length<4&&chance16(12)){const m=p.left[0];return speech26(m,null,'다시 만난 얼굴',m.name+' “한 번 더 함께 갈까?”',[['손을 내민다',()=>{p.left.shift();mood(m,15,10);m.joinedAt=p.floor;m.joinWins=m.wins;p.party.push(m);record26(p,m.name+' 재합류',m);visit(id,true)},p.party.length>=4],['지나친다',()=>visit(id,true)]])}
  }
- if(meet17(id))return;tick17(p,20);p.lastRoom=room;room=id;const r=rooms[id],first=!r.visited;hunger(p,first?2:.5);
+ if(meet17(id))return;tick17(p,20);p.lastRoom=room;room=id;const r=rooms[id],first=!r.visited;hunger(p,first?1.25:.5);
  if(p.faint30)say('허기 기절 · 여관에서 숙박하세요.')
  if(p.injury==='출혈')p.hp-=1;if(endTravel())return;
  r.seen=true;r.visited=true;if(first){outing26(r);field30(p,r)}const heal=explorationStep(p);if(first&&!r.roll25&&r.type==='normal'&&!r.monster&&scene25(r)){refresh();return}if(roomInfo[r.type]&&!r.done){eventOpen=true;transition(showIncident);return}if(first)track(p,'탐험');if(r.monster&&!r.defeated){(r.foes||['green']).forEach(k=>record(k));battle=r.foes?new Pack(p,r.foes,Math.random,r.elite):new Battle(p,Math.random,true);animating=true;menu='intro';say(battle.intro);
@@ -1774,7 +1774,7 @@ function settle(){
  if(p.dead){finish(false);return}
  p.lastWard=0;if(!battle.travel&&!battle.night)rooms[room].defeated=true;storeRun();chime(784,.6);chime(988,.7,.04,.19);
  $('rewardXp').textContent='+'+battle.reward+' EXP';$('rewardGold').textContent='+'+battle.gold+' G';
- $('growth').innerHTML=battle.growth.map(g=>'레벨 업! Lv.'+p.level+'<br>'+describe(g)).join('<br>')+'<br>포만도 -'+(battle.round*2)+(p.floor<=5?' · 초반 승리 회복 HP 6% / MP 12% (탈진 중 MP 제외)':'');
+ $('growth').innerHTML=battle.growth.map(g=>'레벨 업! Lv.'+p.level+'<br>'+describe(g)).join('<br>')+'<br>포만도 -'+(1.25*battle.round)+(p.floor<=5?' · 초반 승리 회복 HP 6% / MP 12% (탈진 중 MP 제외)':'');
  if([p,...p.party].some(a=>a.faint30))$('growth').append(' · 허기 기절 · 여관 숙박 필요');if(battle.wounds30)$('growth').append(' · '+battle.wounds30.join(' / '));if(battle.news)$('growth').append(' · '+battle.news);if(battle.finds19)$('growth').append(' · '+battle.finds19.join(', ')+' 획득');if(battle.loot)$('growth').append(' · '+battle.loot+' 획득 (가방)');
  $('victoryContinue').textContent=battle.pending?'기여도 확인 · 전리금 분배':drill?'연습 끝내기':'계속';
  $('victoryScreen').classList.remove('hidden');actorMotion28($('mage'),'victory')
@@ -1896,7 +1896,7 @@ $('app').classList.toggle('fighting',!!battle);
 $('bagButton').disabled=eventOpen||!!battle||chestOpen||bagOpen;
 $('detail').disabled=animating||chestAnimating||!!battle?.finished;$('fxSettings28').disabled=!!battle||eventOpen||chestAnimating;$('battleLog30').hidden=!battle;$('battleLog30').disabled=animating;
 $('eat').disabled=!countItem(p,'bread')||p.satiety>=100||!!p.statuses.exhaust;
-$('warnings').innerHTML=(p.hp>0&&p.hp/p.maxHp<=.3?'<span class="warningTag">⚠ HP 위험! 30% 이하</span>':'')+(p.mp/p.maxMp<=.3?'<span class="warningTag mp">⚠ MP 부족! 30% 이하</span>':'');const warn=[];if(p.satiety<=40)warn.push('<span class="warning hpWarn">허기 · 식량을 보충하세요</span>');if(p.injury)warn.push('부상 · '+p.injury);if(p.hp>0&&p.hp/p.maxHp<=.3)warn.push('<span class="warning hpWarn">⚠ HP 위험 · 30% 이하</span>');if(p.mp/p.maxMp<=.3)warn.push('<span class="warning mpWarn">⚠ MP 부족 · 30% 이하</span>');$('warnings').innerHTML=warn.join('');$('stats').innerHTML=`<span>Lv.${p.level} · EXP ${p.xp}/${requiredXp(p.level)}</span><span>🪙 ${p.gold}G</span><span>🧠 ${p.mental}</span><span>🍞 ${p.satiety}</span><div class="statLine">❤️ HP ${p.hp}/${p.maxHp}<div class="bar"><i class="red" style="width:${p.hp/p.maxHp*100}%"></i></div></div><div class="statLine">💧 MP ${p.mp}/${p.maxMp}<div class="bar"><i class="blue" style="width:${p.mp/p.maxMp*100}%"></i></div></div>`;renderMap();renderBattle();renderBag();if(chestOpen){const c=rooms[room].chest;if(!chestAnimating)$('chestInfo').textContent=!c.opened?'천장의 빛 아래 낡은 상자가 놓여 있다. 상자를 여시겠습니까?':c.mimic?'미믹 함정이었다!':c.potion?`보상: ${ITEMS[c.potion].name} ×1`:c.book?'화염구 스킬북을 발견했다!':'보상을 모두 획득했다.';$('takePotion').textContent=!c.opened?'상자 열기':'포션 가져가기';$('takePotion').disabled=c.opened&&(c.mimic||!c.potion);}}
+$('warnings').innerHTML=(p.hp>0&&p.hp/p.maxHp<=.3?'<span class="warningTag">⚠ HP 위험! 30% 이하</span>':'')+(p.mp/p.maxMp<=.3?'<span class="warningTag mp">⚠ MP 부족! 30% 이하</span>':'');const warn=[];if(p.faint30)warn.push('허기 기절 · 여관에서 숙박하세요');else if(p.satiety<=40)warn.push('<span class="warning hpWarn">허기 · 식량을 보충하세요</span>');if(p.injury)warn.push('부상 · '+p.injury+' · 공격 피해 −20%');if(p.hp>0&&p.hp/p.maxHp<=.3)warn.push('<span class="warning hpWarn">⚠ HP 위험 · 30% 이하</span>');if(p.mp/p.maxMp<=.3)warn.push('<span class="warning mpWarn">⚠ MP 부족 · 30% 이하</span>');$('warnings').innerHTML=warn.join('');$('stats').innerHTML=`<span>Lv.${p.level} · EXP ${p.xp}/${requiredXp(p.level)}</span><span>🪙 ${p.gold}G</span><span>🧠 ${p.mental}</span><span>🍞 ${p.satiety}</span><div class="statLine">❤️ HP ${p.hp}/${p.maxHp}<div class="bar"><i class="red" style="width:${p.hp/p.maxHp*100}%"></i></div></div><div class="statLine">💧 MP ${p.mp}/${p.maxMp}<div class="bar"><i class="blue" style="width:${p.mp/p.maxMp*100}%"></i></div></div>`;renderMap();renderBattle();renderBag();if(chestOpen){const c=rooms[room].chest;if(!chestAnimating)$('chestInfo').textContent=!c.opened?'천장의 빛 아래 낡은 상자가 놓여 있다. 상자를 여시겠습니까?':c.mimic?'미믹 함정이었다!':c.potion?`보상: ${ITEMS[c.potion].name} ×1`:c.book?'화염구 스킬북을 발견했다!':'보상을 모두 획득했다.';$('takePotion').textContent=!c.opened?'상자 열기':'포션 가져가기';$('takePotion').disabled=c.opened&&(c.mimic||!c.potion);}}
 function openBag(){if(eventOpen||over||battle||chestOpen||transitioning)return;bagOpen=true;previous=townFloor(p.floor)?'town':'map';switchScene('bag');refresh();}
 $('bagButton').onclick=openBag;$('mapBag').onclick=openBag;$('interact').onclick=interact;$('closeBag').onclick=()=>{bagOpen=false;if(previous==='town')town(store,'',dialogue);else{switchScene(previous);refresh();}};$('takePotion').onclick=()=>{if(chestAnimating)return;const c=rooms[room].chest;if(!c.opened){openCurrentChest();return;}if(takeChestPotion(p,c))say('포션을 인벤토리에 넣었다.');else say('인벤토리가 가득 찼다.');refresh();};$('closeChest').onclick=()=>{if(chestAnimating)return;const c=rooms[room].chest;if(c.book&&!confirm('돌아가면 화염구 스킬북을 포기합니다. 돌아갈까요?'))return;c.book=false;if(!c.opened){c.opened=true;c.potion=null;say('상자를 포기했다. 이 상자는 다시 열 수 없다.');}chestOpen=false;transition(()=>{switchScene('map');refresh();});};$('useHp').onclick=()=>{say(usePotion(p,'hp')?'HP 포션을 사용했다.':'HP 포션을 사용할 수 없다.');refresh();};$('useMp').onclick=()=>{say(usePotion(p,'mp')?'MP 포션을 사용했다.':'MP 포션을 사용할 수 없다.');refresh();};$('equipWand').onclick=()=>{if(p.weapon){(p.armory??=[]).push({...p.weapon,slot:'wand'});p.weapon=null;p.equipment.wand=null;refresh();return}if(p.equipment.wand){p.equipment.wand=null;const empty=p.inventory.findIndex(s=>!s);if(empty>=0)p.inventory[empty]={id:'wand',count:1};else{p.equipment.wand='나뭇가지 지팡이';say('가방이 가득 차서 지팡이를 해제할 수 없다.');refresh();return;}say('나뭇가지 지팡이를 해제했다.');}else{const idx=p.inventory.findIndex(s=>s?.id==='wand');if(idx<0)return;p.inventory[idx]=null;p.equipment.wand='나뭇가지 지팡이';say('나뭇가지 지팡이를 장착했다.');}refresh();};$('discard').onclick=()=>{if(selected<0)return;const s=p.inventory[selected];if(s&&s.id==='wand'){say('시작 지팡이는 버릴 수 없다.');return;}if(s&&confirm(`${ITEMS[s.id].name} ${s.count}개를 버릴까요?`)){p.inventory[selected]=null;selected=-1;refresh();}};$('restart').onclick=()=>{reset();enterSurface30(true)};
 document.addEventListener('keydown',e=>{if(e.target?.matches?.('input,textarea,select')||$('story16').open||eventOpen||suspended||willPlaying||$('sheet').open)return;if(e.key==='Escape'&&bagOpen)$('closeBag').click();if(e.key.toLowerCase()==='i'&&!battle){bagOpen?$('closeBag').click():openBag();}if(!battle&&!bagOpen&&!chestOpen&&!transitioning){const key={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left',w:'up',d:'right',s:'down',a:'left'}[e.key];if(key){e.preventDefault();const id=rooms[room].links[key];if(id!==undefined)visit(id);}}});
@@ -2240,6 +2240,9 @@ function hunger(x,n){
  prepare(x);
  for(const a of [x,...x.party]){
   a.satiety=Math.max(0,roundHP(a.satiety-n*(a.gift==='생존주의자'?.75:1)*(x.party.some(z=>z.gift==='식량 관리')?.9:1)));
+  if(a!==x&&!a.faint30&&a.satiety>0&&a.satiety<=30&&a.rations30>0){
+   a.rations30--;a.satiety+=40;record26(x,a.name+' · 개인 비상식량 −1 · 포만도 +40')
+  }
   if(!a.satiety&&!a.faint30){a.faint30=true;record26(x,(a===x?'주인공':a.name)+' · 허기 기절 · 여관 숙박 필요')}
   if(!a.faint30&&a!==x&&a.satiety<=35&&countItem(x,'bread')>1&&x===p)feed(a);
   if(!a.satiety&&a!==x)mood(a,0,-4)
@@ -2352,6 +2355,7 @@ function journal(){
  const people=[p,...p.party];const actions=p.party.map(m=>[m.name+' · '+m.lineage+' / 동료 상세',()=>legend(m)]);
  for(const a of people){
  const name=a===p?'마법사':a.name;
+ if(a.faint30)actions.push([name+' · 허기 기절 · 여관 숙박 필요',journal,true]);
  if(a!==p)actions.push([name+'에게 식량 요청 · 보유 '+(a.rations30||0),()=>report16(shareFood30(a),journal),!a.rations30||a.faint30]);
  if(!a.faint30&&a.satiety<100)actions.push([name+'에게 식량 지급',()=>{feed(a);journal()},!countItem(p,'bread')]);
  if(a.injury)actions.push([name+' 응급처치 · 붕대 1',()=>{p.med--;a.injury=null;journal()},!p.med]);
@@ -2441,7 +2445,7 @@ function pitch(){
 }
 function shareFood30(m){
  if(!p.party.includes(m)||m.faint30||!m.rations30)return '나눌 식량이 없어.'
- if(m.satiety<=35||m.trust<(m.trait==='이기적'?65:40))return m.name+' · 나도 먹을 게 필요해.'
+ if(m.satiety<=35||m.trust<(m.trait==='이기적'?65:40)-(m.memo?.includes('식량을 나눠 줬다')?10:0))return m.name+' · 나도 먹을 게 필요해.'
  if(!addItem(p,'bread'))return '가방에 빈칸이 필요해.'
  m.rations30--;recall(m,'식량을 나눠 줬다');return m.name+' · 식량을 건넸다. 가방 +1'
 }
@@ -2464,7 +2468,7 @@ function camp16(){
  modal('모닥불 곁에서','정비·연구·정찰 중 한 가지 · 각 40분\n식량 '+countItem(p,'bread')+'　고기 '+p.meat+'　약초 '+p.herbs+'\n야영지를 정리할 때까지 이곳에 머뭅니다.',actions,'camp')
 }
 function guards16(){
- const options=p.party.length?[p,...p.party].map(a=>{
+ const guards=[p,...p.party].filter(a=>!a.faint30&&!a.broken);const options=p.party.length&&guards.length?guards.map(a=>{
  const n=Math.max(0,risk16()-(({궁수:25,암살자:20,탱커:10,딜러:10})[a.job]||5)-(a.gift==='야간 감각'?10:0));
  return [(a===p?'직접 경계':a.name+' · '+a.job)+'  습격 '+n+'%',()=>rest16('sleep',a,n)]
  }):[['경보기 설치 · 습격 시 즉시 기상',()=>{p.alarm--;rest16('sleep',null,risk16(),true)},!p.alarm],['그냥 잠든다 · 기상 실패 시 사망',()=>rest16('sleep',null,risk16())]];
