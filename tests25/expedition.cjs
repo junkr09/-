@@ -54,7 +54,7 @@ function benchmark({runs,seed,trace,offset}){
   for(let i=0;i<3;i++)contract(p,i)
   p.atHub=false;
  }
- function visitRoom(id){const r=rooms[id],first=!r.visited;p.lastRoom=room;room=id;tick17(p,20);hunger(p,first?2:.5);if(!p.satiety&&first){p.hp-=Math.ceil(p.maxHp*.03);p.mental=Math.max(1,p.mental-2)}if(p.injury==='출혈')p.hp--;if(p.hp<=0){p.dead=true;return 'travel'}r.visited=r.seen=true;if(first)outing26(r);explorationStep(p);supplies();
+ function visitRoom(id){const r=rooms[id],first=!r.visited;p.lastRoom=room;room=id;tick17(p,20);hunger(p,first?1.25:.5);if(p.injury==='출혈')p.hp--;if(p.hp<=0){p.dead=true;return 'travel'}r.visited=r.seen=true;if(first)outing26(r);explorationStep(p);supplies();
   if(r.type==='trap'&&!r.done)trigger(p,r,random);
   if(r.type==='chest'&&!r.chest.opened){openChest(p,r.chest,random);takeChestPotion(p,r.chest);learnFire(p,r.chest)}
   if(r.type==='spring'&&!r.done){if(!p.statuses.exhaust)p.mp=Math.min(p.maxMp,p.mp+15);r.done=true}
