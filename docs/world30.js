@@ -349,9 +349,10 @@ function formation30(done){
 function requestResult30(x,m,k,b){
  if(!x.party.includes(m)||m.faint30||!m.hp||x.sleepers?.includes(m.name))return '지금은 응답할 수 없어.'
  if(x.faint30||b&&(b.p!==x||b.finished||b.pack&&!b.waiting||x.casting||x.statuses.exhaust||x.statuses.overwork))return '지금은 요청할 수 없습니다.'
- const gift=m.memo?.includes('식량을 나눠 줬다')||m.memo?.includes('보급품을 맡겼다')
- if(m.trust+(gift?10:0)<(m.trait==='이기적'?65:35)||m.morale<20)return '아직은 내 몫을 지키고 싶어.'
- let msg
+ const heldKey=({bread:'rations30',hp:'hpStock30',mp:'mpStock30'})[k]
+ const refusal=m.held30?.[heldKey]>0?'':refusal30(m)
+ if(refusal)return refusal
+ let msg,returned=false
  if(k==='heal'){
   if(m.job!=='힐러'||m.mp<5||m.broken||x.hp>=x.maxHp||x.statuses.exhaust)return '지금은 치료할 수 없어.'
   const n=Math.min(x.maxHp-x.hp,Math.ceil((10+m.atk)*(lane30(m)==='중열'?1.2:1)))
@@ -364,7 +365,7 @@ function requestResult30(x,m,k,b){
   if(!spec)return '요청을 확인하세요.'
   const [stock,stat,max,amount,label]=spec
   if(!(m[stock]>0))return '남은 물품이 없어.'
-  if(k==='bread'&&m.satiety<=35||k==='hp'&&m.hp<m.maxHp*.4||k==='mp'&&m.mp<m.maxMp*.3)return '지금은 나도 필요해.'
+  if(!m.held30?.[stock]&&(k==='bread'&&m.satiety<=35||k==='hp'&&m.hp<m.maxHp*.4||k==='mp'&&m.mp<m.maxMp*.3))return '지금은 나도 필요해.'
   if(b){
    const n=Math.min(amount,max-x[stat]);if(n<=0)return '이미 가득 찼습니다.'
    x[stat]=roundHP(x[stat]+n);msg=label+' 사용 · +'+n
@@ -372,8 +373,9 @@ function requestResult30(x,m,k,b){
    if(!addItem(x,k))return '가방을 비워 주세요.'
    msg=label+' · 가방 +1'
   }
-  m[stock]--
+  returned=spendStock30(m,stock)
  }
+ if(!returned)favorEvent30(m,'given',msg)
  recall(m,'파티장에게 '+msg);record26(x,m.name+' · '+msg)
  return {msg:m.name+' · '+msg}
 }
@@ -390,11 +392,86 @@ function requests30(done){
   }
   const options=[]
   for(const [id,label,key] of [['bread','식량','rations30'],['hp','회복 포션','hpStock30'],['mp','마나 포션','mpStock30']]){
-   options.push([label+' 요청 · 보유 '+(m[key]||0),()=>ask(id),!m[key]])
-   if(!battle)options.push([label+' 맡기기 · 내 가방 '+countItem(p,id),()=>{if(consume(id)){m[key]=(m[key]||0)+1;recall(m,'보급품을 맡겼다')}back()},!countItem(p,id)])
+   options.push([label+(m.held30?.[key]?' 돌려받기 · 맡긴 수량 '+m.held30[key]:' 요청 · 보유 '+(m[key]||0)),()=>ask(id),!m[key]])
+   if(!battle)options.push([label+' 맡기기 · 내 가방 '+countItem(p,id),()=>{if(consume(id)){m[key]=(m[key]||0)+1;const bag=m.held30??={};bag[key]=(bag[key]||0)+1;recall(m,'보급품을 맡겼다')}back()},!countItem(p,id)])
   }
   if(m.job==='힐러')options.push(['치료 요청 · 동료 MP 5',()=>ask('heal')])
+  if(!battle){
+   if(m.satiety<100)options.push(['식사 챙기기 · 식량 1',()=>{if(feed(m))report16(m.name+' · 식사 고마워.',back);else back()},!countItem(p,'bread')])
+   if(m.hp<m.maxHp)options.push(['상처 돌보기 · 회복 포션 1',()=>{if(treatFriend30(m))report16(m.name+' · 덕분에 살겠어.',back);else back()},!countItem(p,'hp')])
+  }
   if(!battle)options.push(['골드 지원 요청 · 5G / 층당 1회',()=>ask('gold')])
-  modal(m.name+' · '+m.trait,'HP '+m.hp+'/'+m.maxHp+' · MP '+m.mp+'/'+m.maxMp+' · 포만도 '+m.satiety+' · '+m.wallet+'G\n사기 '+m.morale+' · 위험하면 거절할 수 있어요.',[...options,['뒤로',back]])
+  modal(m.name+' · '+m.trait,'HP '+m.hp+'/'+m.maxHp+' · MP '+m.mp+'/'+m.maxMp+' · 포만도 '+m.satiety+' · '+m.wallet+'G\n사기 '+m.morale+'\n'+favorSummary30(m),[...options,['뒤로',back]])
  },m.faint30||!m.hp||p.sleepers?.includes(m.name)]),['뒤로',done]])
+}
+// 기존 저장은 첫 상호작용부터 집계한다. 최근 대사 목록이 밀려도 수치는 유지한다.
+function favors30(m){
+ return m.favors30??={given:0,received:0,declined:0,short:0,balance:0,hurt:0,last:'',reason:''}
+}
+function favorEvent30(m,kind,label){
+ const f=favors30(m)
+ f[kind]++
+ if(kind==='given'){
+  f.balance=Math.min(6,f.balance+1)
+  f.last='내가 도와줌 · '+label
+ }else if(kind==='received'){
+  f.balance=Math.max(-2,f.balance-1)
+  f.hurt=Math.max(0,f.hurt-1)
+  f.last='도움을 받음 · '+label
+ }else if(kind==='declined'){
+  f.hurt=Math.min(3,f.hurt+1);f.reason=label
+  f.last='거절당함 · '+label
+ }else f.last='여력이 없었음 · '+label
+ recall(m,f.last)
+}
+function refusal30(m){
+ const f=favors30(m)
+ if(m.trust<30)return '아직 널 믿기 어려워. 먼저 약속을 지켜 줘.'
+ if(m.morale<20)return '지금은 나도 버티기 힘들어.'
+ if(f.hurt>=2||f.hurt&&f.balance>=2)return '내가 '+f.reason+' 부탁을 했을 때 거절했잖아. 이번엔 네가 먼저 도와줘.'
+ const floor=({이기적:50,탐욕:45,헌신:30,충성:30})[m.trait]||35
+ const load=Math.max(0,f.balance)
+ if(load>=4)return '계속 내 몫을 나눠 줬어. 다음엔 네가 좀 챙겨 줘.'
+ if(m.trust<floor+10*f.balance+15*f.hurt){
+  if(f.hurt)return '지난번 '+f.reason+' 부탁을 거절한 게 아직 마음에 걸려.'
+  if(load)return '요즘은 나만 계속 나눠 주는 것 같아.'
+  return '아직 내 몫을 나눌 만큼 믿음이 쌓이지 않았어.'
+ }
+ return ''
+}
+function favorSummary30(m){
+ const f=favors30(m)
+ return '내가 받은 도움 '+f.given+'회 · 준 도움 '+f.received+'회 · 거절 '+f.declined+'회'+
+ (f.last?'\n'+m.name+'의 기억 · '+f.last:'')+
+ (f.hurt||f.balance>=2?'\n식사나 치료를 돕거나 다음 부탁을 들어주면 관계가 회복됩니다.':'')
+}
+function respondFavor30(a,respond){
+ const label=battle?'마력 지원':'식량'
+ const available=()=>battle?p.mp>5&&!p.statuses.exhaust&& !p.faint30:countItem(p,'bread')>0&&!p.faint30
+ const unable=()=>{favorEvent30(a,'short',label);respond(0,0,'지금은 여유가 없구나. 다음에 부탁할게.')}
+ speech26(a,null,a.name+'의 부탁',battle?'“엄호해 줘. 빈틈을 노려 볼게.”':'“남은 식량을 조금 나눠 줄 수 있어?”',[
+ [battle?'마력을 나눈다 · MP 5':'식량을 나눈다',()=>{
+  if(!available())return unable()
+  if(battle){p.mp-=5;credit(battle,p,'강화',5);a.boost=5}
+  else{if(!consume('bread'))return unable();a.satiety=Math.min(100,a.satiety+40)}
+  favorEvent30(a,'received',label);respond(battle?3:4,battle?5:6,battle?'다음 공격은 맡겨 줘.':'잊지 않을게.')
+ },!available()],
+ [available()?'거절한다':'사정을 설명한다',()=>{
+  if(!available())return unable()
+  favorEvent30(a,'declined',label)
+  const disappointed=favors30(a).balance>0
+  respond(disappointed?-5:-3,-3,disappointed?'네 부탁은 들어줬는데… 알겠어.':'알겠어. 혼자 해볼게.')
+ }],
+ ['다른 방법을 함께 찾는다',()=>respond(0,0,'같이 방법을 찾아보자.')]])
+}
+
+function treatFriend30(a){
+ if(!p.party.includes(a)||a.hp>=a.maxHp||!consume('hp'))return false
+ a.hp=Math.min(a.maxHp,a.hp+30);mood(a,2,2);favorEvent30(a,'received','포션 치료');return true
+}
+
+function spendStock30(m,key){
+ m[key]--
+ if(!(m.held30?.[key]>0))return false
+ m.held30[key]--;return true
 }
