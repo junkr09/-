@@ -266,8 +266,11 @@ header nav button{min-width:60px}header h1,.sectionTitle{color:#ffe2a2}header{bo
 html.gameFull,html.gameFull:fullscreen{overflow:hidden!important;overscroll-behavior:none}
 html.gameFull body{position:fixed;inset:0;margin:0;overflow:auto;overscroll-behavior:contain;display:block;height:100%;box-sizing:border-box}
 html.gameFull #tools{flex-wrap:wrap}
+#story16{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+#story16 p{white-space:pre-line;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+#story16 summary,#story16 button{min-height:44px;cursor:pointer}
 #fullToggle{min-height:44px;touch-action:manipulation}
-</style></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=302"></script><script src="world30.js?v=30dev2"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
+</style></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=303"></script><script src="world30.js?v=30dev2"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
 if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};
 const CFG={bookRate:.35,ambushRate:.15,ambushBoost:1.25,roomsMin:8,roomsMax:15,slimeChance:.6,mimicChance:.05,potionChance:.7,critChance:.1,critMultiplier:1.5,exhaustTurns:3,overworkTurns:2,exhaustRecovery:.2,overworkRecovery:30,regenSteps:10,regenRate:.02};
 const ITEMS={bread:{id:"bread",name:"탐험 식량",heal:"satiety",amount:40},wand:{id:'wand',name:'나뭇가지 지팡이'},hp:{id:'hp',name:'하급 회복 포션',heal:'hp',amount:30},mp:{id:'mp',name:'하급 마나 회복 포션',heal:'mp',amount:15}};
@@ -559,21 +562,21 @@ function scale181(b,units){
 }
 class Battle{
  constructor(player,rng=Math.random,defer=false,squad=null){
- prepare(player);for(const m of player.party)m.back25=false;this.p=player;this.squad=squad?JSON.parse(JSON.stringify(squad)):null;squad=this.squad;this.front=0;this.bandit=!!squad;this.gold=squad?.gold??1;this.base=squad?.base??10;this.rng=rng;
+ prepare(player);this.startHP30=Object.fromEntries([player,...player.party].map(a=>[a.uid||0,a.hp]));for(const m of player.party)m.back25=false;this.p=player;this.squad=squad?JSON.parse(JSON.stringify(squad)):null;squad=this.squad;this.front=0;this.bandit=!!squad;this.gold=squad?.gold??1;this.base=squad?.base??10;this.rng=rng;
  this.enemy=squad?squad.units[0]:{name:'초록 슬라임',hp:30,maxHp:30,defense:0,dodge:0,speed:1,mental:100};
 this.round=0;this.first='';this.finished=false;this.won=false;this.events=[];this.logs=[];const r=rng();this.ambush=r<CFG.ambushRate?'player':r<2*CFG.ambushRate?'monster':null;
  this.intro=this.ambush==='player'?'기습 성공! 마법사 선공 · 첫 라운드 피해 +25%':this.ambush?'기습당했다! 슬라임 선공 · 첫 라운드 피해 +25%':'초록 슬라임이 나타났다!';
  if(this.bandit)this.intro=this.intro.replace('초록 슬라임이 나타났다!','도적이 단검을 뽑았다!').replace('슬라임','도적');if(player.priority){this.ambush=null;this.intro='의지 · 마법사가 먼저 움직인다.'}if(squad)scale181(this,squad.units);this.log(this.intro);if(!defer)this.beginRound();}
  log(t){this.logs.push(this.bandit?t.replace(/슬라임/g,'도적').replace(/몸통박치기/g,'단검 공격').replace(/산성액/g,'불꽃 부적'):t);if(this.logs.length>60)this.logs.shift();}
- beginRound(){if(this.finished)return;this.round++;this.first=this.p.priority?"player":this.round===1&&this.ambush?this.ambush:pickFirst(this.p,this.enemy.speed,this.rng);this.p.priority=false;this.log(`${this.round}라운드 · ${this.first==='player'?'마법사':'슬라임'} 선공`);this.events.push({kind:'round',round:this.round,first:this.first});if(this.first==='monster')this.enemyTurn();if(!this.finished&&tickStatuses(this.p)){this.events.push({kind:'skip'});this.log('상태이상으로 행동 기회를 건너뜀');this.enemyTurnIfSecond();if(!this.finished)this.beginRound();}}
- enemyTurnIfSecond(){if(this.first==='player'&&!this.finished)this.enemyTurn();if(this.bandit&&!this.finished&&this.p.party?.length)assist(this)}
- enemyTurn(){if(this.finished)return;if(this.enemy.skip){this.log(this.enemy.skip+' · 적 행동 불가');this.enemy.skip=null;return}let acid=this.rng()>=.7;let hit=acid?this.rng()<.9:this.rng()*100<clamp(100-this.p.dodge-satietyEffect(this.p.satiety).dodge,0,100);this.events.push({kind:'enemy',acid,hit,who:this.enemy.name});if(!hit){this.log(acid?'산성액 발현 실패':'몸통박치기 회피!');return;}let crit=rollCrit(this.rng),dmg=attackDamage((this.bandit?this.enemy.atk-(acid?2:0):(acid?4:6))*(this.power181||1)*(this.round===1&&this.ambush==='monster'?CFG.ambushBoost:1),0,defense14(this.p),crit,false);const guard=!acid&&this.p.party.find(a=>a.hp&&fronts.includes(a.job));
+ beginRound(){if(this.finished)return;this.round++;this.first=this.p.priority?"player":this.round===1&&this.ambush?this.ambush:pickFirst(this.p,this.enemy.speed,this.rng);this.p.priority=false;this.log(`${this.round}라운드 · ${this.first==='player'?'마법사':'슬라임'} 선공`);this.events.push({kind:'round',round:this.round,first:this.first});if(this.first==='monster')this.enemyTurn();if(!this.finished&&(this.p.faint30||tickStatuses(this.p))){this.events.push({kind:'skip'});this.log('상태이상으로 행동 기회를 건너뜀');this.enemyTurnIfSecond();if(!this.finished)this.beginRound();}}
+ enemyTurnIfSecond(){if(this.first==='player'&&!this.finished)this.enemyTurn();if((this.bandit||this.p.faint30)&&!this.finished&&this.p.party?.length)assist(this)}
+ enemyTurn(){if(this.finished||tickDamage30(this,this.enemy))return;if(this.enemy.skip){this.log(this.enemy.skip+' · 적 행동 불가');this.enemy.skip=null;return}let acid=this.rng()>=.7;let hit=acid?this.rng()<.9:this.rng()*100<clamp(100-this.p.dodge-satietyEffect(this.p.satiety).dodge,0,100);this.events.push({kind:'enemy',acid,hit,who:this.enemy.name});if(!hit){this.log(acid?'산성액 발현 실패':'몸통박치기 회피!');return;}let crit=rollCrit(this.rng),dmg=attackDamage((this.bandit?this.enemy.atk-(acid?2:0):(acid?4:6))*(this.power181||1)*(this.round===1&&this.ambush==='monster'?CFG.ambushBoost:1),0,defense14(this.p),crit,false);const guard=!acid&&this.p.party.find(a=>a.hp&&!a.faint30&&!a.broken&&fronts.includes(a.job));
  if(guard){this.events.pop();const n=guard162(this,guard,roundHP(dmg-(guard.armor||0)));guard.helped=true;cover(this,guard,dmg,n);guard.hp=Math.max(0,roundHP(guard.hp-n));if(!guard.hp){this.loss=true;last17(this,guard);part(guard,this.bandit?'도적단과 전투 중 전사':'슬라임과 전투 중 전사')}partyEvent(this,guard,guard.name+' 전열 피격 −'+n,'allyHit',{n,fallen:!guard.hp});return}
  if(this.p.lastWard){this.p.lastWard=0;Object.assign(this.events.at(-1),{dmg:0,hp:this.p.hp});this.log('최후의 방벽 · 피해 무효');return}
  const saved=applyHit(this.p,dmg,this.rng);Object.assign(this.events.at(-1),{dmg,crit,hp:saved?0:this.p.hp});this.log(`${acid?'산성액':'몸통박치기'}${crit?' 치명타!':''} -${dmg} HP`);if(crit&&this.p.casting){if(this.p.mental>=80){this.p.mental=Math.max(0,this.p.mental-10);this.events.at(-1).note='정신력 -10 · 시전 유지';this.log('정신력 -10, 시전 유지');setOverwork(this.p);}else{this.p.casting=null;this.events.at(-1).note='화염구 시전 취소';this.log('치명타로 시전 취소 (MP 반환 없음)');}}if(saved){this.events.push({kind:'will',hp:this.p.hp});this.log('의지 발동 · 쓰러지지 않았다!')}if(this.p.dead)this.end(false);}
  takeAction(type){
   const p=this.p;
-  if(this.finished||p.statuses.exhaust||p.statuses.overwork)return false;
+  if(this.finished||p.faint30||p.statuses.exhaust||p.statuses.overwork)return false;
   const skill=adjusted(p,SKILLS.find(s=>s?.id===type));
   if(p.casting){
    if(type!=='continue')return false;
@@ -629,9 +632,12 @@ function quests(p){
   const i=['g6','s6','a6','b6','chief','knight'].indexOf(q.key);
   if(i>=0&&q.targetFloor===6){const [key,title,goal,reward]=missions[i];Object.assign(q,{key,title:'6층 · '+title,goal,reward})}
  }
+ for(const q of p.quests)if(!q.paid&&q.targetFloor===q.origin+1&&q.due===q.origin+5&&!q.fixed30){
+ delete q.targetFloor;q.title=q.title.replace(/^\d+층 · /,'')
+ }
  return p.quests
 }
-function expired(p,q){return q.targetFloor && p.floor>q.targetFloor && q.progress<q.goal}
+function expired(p,q){return !q.paid&&q.progress<q.goal&&(p.floor>=q.due||!!q.targetFloor&&p.floor>q.targetFloor)}
 function hunt(p,u){
  const ids={axe:['ax6','g6'],guard:['gu6','s6'],hunter:['hu6','a6','g6','rear6'],shaman:['sh6','b6','s6','rear6'],knife:['g6'],archer:['g6','a6','rear6'],blade:['s6'],bonebow:['s6','b6','rear6']}[u.kind];
  if(u.depth){track(p,'all6');if(u.row==='rear')track(p,'rear6');if(u.elite)track(p,u.elite)}track(p,u.kind);if(ids)for(const key of [...ids,'all6',u.elite].filter(Boolean))track(p,key)
@@ -660,7 +666,7 @@ function stableWin(x){
 }
 function doubt(x){return Math.max(0,(x.fractures||0)-1)}
 function offer166(x,group,team='',rng=Math.random){
- const a=group[0],cost=team?0:a.fee
+ const a=group[0],cost=team||!a.hire?0:a.fee
  if(a.declined||a.taken||x.gold<cost||x.party.length+group.length>4||team&&(x.party.length||x.town.joined))return '지금은 제안할 수 없어.'
  const bad=doubt(x),gap=Math.max(0,Math.max(...group.map(v=>v.level))-x.level)
  const wary=['신중','겁쟁이','냉정'].includes(a.trait)
@@ -673,7 +679,7 @@ function offer166(x,group,team='',rng=Math.random){
  x.gold-=cost;a.taken=true
  if(team){x.team=team;x.town.joined=true}
  const joined=group.map(v=>({...v}));x.party.push(...joined);x.stable=0;prepare(x)
- for(const v of joined){v.trust=60-bad*5;if(bad)recall(v,'잦은 결별 소문을 듣고 합류했다')}
+ for(const v of joined){v.rations30=1;v.trust=60-bad*5;if(bad)recall(v,'잦은 결별 소문을 듣고 합류했다')}
  return who+' · '+(team?'파티에 합류했어.':'제안을 받아들였어.')+(cost?' −'+cost+'G':'')
 }
 
@@ -702,7 +708,7 @@ function track(p,key,n=1){if(p.road)return;
 function contract(p,i){
  const list=quests(p),missions=board17(p);
  if(!p.atHub||p.floor>=100||list.filter(q=>q.origin===p.floor).length>=3||!missions[i]||list.some(q=>q.origin===p.floor&&q.key===missions[i][0]))return false;
- const [key,title,goal,reward]=missions[i];list.push({key,targetFloor:p.floor+1,title:(p.floor+1)+"층 · "+title,goal,reward,progress:0,origin:p.floor,due:p.floor+5});return true
+ const [key,title,goal,reward]=missions[i];list.push({key,title,goal,reward,progress:0,origin:p.floor,due:p.floor+5});return true
 }
 function collect(p,q){
  if(!quests(p).includes(q)||q.paid||q.progress<q.goal||p.floor<q.due)return false;
@@ -715,7 +721,7 @@ function rest(p,kind,r=Math.random){
  for(const a of [p,...p.party])a.hp=Math.min(a.maxHp,roundHP(a.hp+Math.ceil(a.maxHp*rate)));
  p.mp=Math.min(p.maxMp,p.mp+Math.ceil(p.maxMp*rate));p.statuses.exhaust=0;
  if(kind===2){p.mental=Math.min(100,p.mental+20);p.statuses.overwork=0}
- if(kind){const w=world25(p);w.favor[6]=Math.min(10,(w.favor[6]||0)+1);tick17(p,1440);for(const a of [p,...p.party]){a.satiety=100;if(a!==p){mood(a,0,25);a.mp=a.maxMp}}p.town.day=(p.town.day||1)+1;guildRoster(p,r);shopping()}
+ if(kind){const w=world25(p);w.favor[6]=Math.min(10,(w.favor[6]||0)+1);tick17(p,1440);for(const a of [p,...p.party]){a.satiety=100;delete a.faint30;if(a!==p){mood(a,0,25);a.mp=a.maxMp}}p.town.day=(p.town.day||1)+1;guildRoster(p,r);shopping()}
  return true
 }
 function rates(n){
@@ -749,7 +755,7 @@ function priority16(m,a,p){return a.hp/a.maxHp-(a===m&&['이기적','겁쟁이']
 function skin(m){
  return ({탱커:0,딜러:2,암살자:4,궁수:6,마법사:8,힐러:10}[m.job]||0)+(m.variant==null?m.name.charCodeAt(0)%2:m.variant)
 }
-function teamState(p){return (p.party||[]).filter(m=>!p.sleepers?.includes(m.name)).map(m=>({name:m.name,job:m.job,hp:m.hp,maxHp:m.maxHp,art:skin(m),arm:m.arm,look:m.look,sex:m.sex,armor:m.armor,injury:m.injury,bonus:m.bonus,plus:m.plus,boost:m.boost,race:m.race,lineage:m.lineage,broken:m.broken}))}
+function teamState(p){return (p.party||[]).filter(m=>!p.sleepers?.includes(m.name)).map(m=>({name:m.name,job:m.job,hp:m.hp,maxHp:m.maxHp,art:skin(m),arm:m.arm,look:m.look,sex:m.sex,armor:m.armor,injury:m.injury,bonus:m.bonus,plus:m.plus,boost:m.boost,race:m.race,lineage:m.lineage,broken:m.broken,faint30:m.faint30}))}
 function partyEvent(b,m,text,fx,info){
  const data={kind:'companion',member:m.name,job:m.job,text,fx,team:teamState(b.p),hp:b.p.hp,...info};
  if(b.pack){b.emit(text,0,info.target?[info.target]:[],fx);Object.assign(b.events.at(-1),data)}
@@ -760,7 +766,7 @@ function assist(b){
  const p=b.p;
  for(const m of p.party||[]){
   if(b.finished||p.dead)break;
-  if(!m.hp||m.broken||p.sleepers?.includes(m.name))continue;
+  if(!m.hp||m.faint30||m.broken||p.sleepers?.includes(m.name))continue;
   if(m.gift==='헌신'&&!b['rescue'+m.uid]){
  const a=[p,...p.party].find(a=>a!==m&&a.hp>0&&a.hp<a.maxHp*.3&&!(a===p&&p.statuses.exhaust)&&!p.sleepers?.includes(a.name));
  if(a){b['rescue'+m.uid]=true;const n=Math.min(8,a.maxHp-a.hp);a.hp=roundHP(a.hp+n);m.helped=true;record26(p,m.name+'의 긴급 구호 → '+(a===p?'주인공':a.name),m);if(a!==p)recall(a,m.name+' 덕분에 살았다');credit(b,m,'구호',n*1.2);if(a!==p)bond(a,m,2);partyEvent(b,m,m.name+' · 긴급 구호 +'+n,'heal',{recipient:a===p?'':a.name,n});continue}}
@@ -781,7 +787,7 @@ function assist(b){
   const score=u=>(m.plan26==='집중'?(u.pending?-500:0)+u.hp/u.maxHp*180:0)+(u.pending?-110:0)+(u.hp<=m.atk?-45:0)+(m.job==='마법사'?-30*affinity(m.element||'무',foeElement(u)):0)+(m.job==='암살자'?-35*(1-u.hp/u.maxHp):0)+(m.job==='궁수'&&u.row==='rear'?-35:0)+(m.trait==='이기적'&&u.hp<=m.atk?-200:m.trait==='탐욕'&&u.elite?-90:0)+(m.trait==='호전적'?-u.maxHp*2:m.trait==='신중'&&u.elite?-120:0)+(p.casting?.target===u.id&&u.id?500:0)+(m.job==='암살자'&&u.row==='rear'?-300:0)+(m.job==='궁수'&&u.row==='rear'&&u.turn%3===2?-200:0)+u.hp;
   const t=pool.sort((a,c)=>score(a)-score(c))[0];if(!t||!t.hp)continue;
   const friend=p.party.some(x=>x!==m&&!p.sleepers?.includes(x.name)&&(m.bonds[x.name]||0)>-3&&(x.trait===m.trait||m.bonds[x.name]>=3));
-  const spec=special162(b,m,t,friend);const partner=p.party.find(v=>v!==m&&v.hp>0&&!v.broken&&!p.sleepers?.includes(v.name)&&(m.bonds[v.name]||0)>=6);bonus22(b,m,t,spec);tactic19(b,m,t,spec);if(partner&&b.rng()<(perk26(p,'지휘관')?.35:.25)&&b.link23!==b.round){b.link23=b.round;link25(b,m,partner,t,spec)}const n=Math.min(t.hp-(t.phase===1?t.maxHp/2:0),attackDamage((m.plan26==='생존'?.9:1)*(m.atk+(m.job!=='힐러'&&m.job!=='탱커'?grade21(m)*2:0)+spec.extra+(m.bonus||0)+(m.plus||0)+(friend?2:0)+(m.boost||0))*(m.job==='마법사'?affinity(m.element||'무',foeElement(t)):1)*(m.morale>=90?1.05:m.morale<50?.8:1)*(m.satiety<30?.75:1)*(m.injury?.8:1)*(m.gift==='불굴'&&m.hp<m.maxHp*.3?1.5:1),0,spec.pierce?0:t.defense||0,false));m.boost=0;
+  const spec=special162(b,m,t,friend);const partner=p.party.find(v=>v!==m&&v.hp>0&&!v.faint30&&!v.broken&&!p.sleepers?.includes(v.name)&&(m.bonds[v.name]||0)>=6);bonus22(b,m,t,spec);tactic19(b,m,t,spec);if(partner&&b.rng()<(perk26(p,'지휘관')?.35:.25)&&b.link23!==b.round){b.link23=b.round;link25(b,m,partner,t,spec)}const n=Math.min(t.hp-(t.phase===1?t.maxHp/2:0),attackDamage((m.plan26==='생존'?.9:1)*(m.atk+(m.job!=='힐러'&&m.job!=='탱커'?grade21(m)*2:0)+spec.extra+(m.bonus||0)+(m.plus||0)+(friend?2:0)+(m.boost||0))*(m.job==='마법사'?affinity(m.element||'무',foeElement(t)):1)*(m.morale>=90?1.05:m.morale<50?.8:1)*(m.satiety<30?.75:1)*(m.injury?.8:1)*(m.gift==='불굴'&&m.hp<m.maxHp*.3?1.5:1),0,spec.pierce?0:t.defense||0,false));m.boost=0;
   if(n&&t.row==="rear")m.back25=true;hitPoints(b,m,n,t.hp);b.support=(b.support||0)+Math.min(n,t.hp);t.hp=Math.max(t.phase===1?t.maxHp/2:0,roundHP(t.hp-n));
   const move=spec.name||{탱커:'방패 밀치기',딜러:'가로 베기',암살자:'그림자 찌르기',궁수:'속사',마법사:'마력탄',힐러:'성광'}[m.job];
   partyEvent(b,m,m.name+' · '+move+' → '+t.name+' −'+n+(t.hp?'':' 처치'),'ally',{target:b.pack?t.id:0,n,enemyHp:t.hp});
@@ -813,6 +819,31 @@ function affinity(a,b){
 function advantage(p,s,u){
  const n=affinity(elementOf(p,s),foeElement(u));return n>1?'약점 ×1.5':n<1?'저항 ×0.75':'보통'
 }
+function ailment30(b,u,a){
+ if(!['불','독'].includes(a)||b.rng()>=(a==='불'?.35:.45))return ''
+ if(a==='불'){u.flame30=3;return '화상 3턴'}
+ u.venom30=5;u.layers30=Math.min(3,(u.layers30||0)+1)
+ return '중독 '+u.layers30+'중첩 · 5턴'
+}
+function tickDamage30(b,u){
+ for(const [key,label,rate] of [['flame30','화상',.05],['venom30','중독',.03*(u.layers30||1)]]){
+ if(!u[key])continue
+ if(!--u[key]&&key==='venom30')u.layers30=0
+ const amount=Math.min(u.hp-(u.phase===1?u.maxHp/2:0),Math.max(1,Math.ceil(u.maxHp*rate*(u.phase||u.elite?.4:1))))
+ if(amount<=0)continue
+ hitPoints(b,b.p,amount,u.hp);u.hp=roundHP(u.hp-amount);b.personal=(b.personal||0)+amount
+ const text=u.name+' · '+label+' −'+amount+' HP'
+ if(b.pack){b.emit(text,0,[u.id],'dot30');Object.assign(b.events.at(-1),{amount,label});phase18(b,u)}
+ else{b.log(text);b.events.push({kind:'dot30',text,amount,enemyHp:u.hp,label})}
+ if(!u.hp){
+ if(b.pack){if(!b.alive().length)b.end(true)}
+ else if(b.squad&&b.front+1<b.squad.n){b.enemy=b.squad.units[++b.front];b.events.push({kind:'advance',who:b.enemy.name,left:b.squad.n-b.front,max:b.enemy.maxHp})}
+ else b.end(true)
+ return true
+ }
+ }
+ return false
+}
 function resonance(b,s,u,n){
  const p=b.p,a=elementOf(p,s),parts=[],dealt=Math.min(n,u.hp);
  if(!p.statuses.exhaust&&!p.statuses.overwork){
@@ -825,6 +856,7 @@ function resonance(b,s,u,n){
    if(take>0){u.mp-=take;p.mp+=take;parts.push('MP +'+take)}
   }
  }
+ if(n>0&&n<u.hp){const effect=ailment30(b,u,a);if(effect)parts.push(effect)}
  const skip=({얼음:'빙결',자연:'속박',시간:'시간 지연'})[a];
  if(skip&&n<u.hp&&!u.skip&&b.rng()<(a==='시간'?.25:.2)){credit(b,p,"제어",5);u.skip=skip;parts.push(skip)}
  const combo=combo22(b,a,u);if(combo&&n>0){parts.push(combo);if(['감전','빙결'].includes(combo)&&n<u.hp&&!u.phase)u.skip=combo;if(['용암','부패'].includes(combo))u.defense=Math.max(0,(u.defense||0)-3);if(combo==='재생'&&!p.statuses.exhaust&&!p.statuses.overwork)p.hp=Math.min(p.maxHp,p.hp+4);delete u.mark22}else if(n>0&&edges[a])u.mark22={element:a,round:b.round};
@@ -902,7 +934,7 @@ function populate(a,rng,floor=2){
  });return a
 }
 function icons(p,b){
- return [[b?.burn,'🔥 화상'],[b?.slow,'❄ 둔화'],[p.statuses.exhaust,'💧 탈진'],[p.statuses.overwork,'💫 과로'],[p.casting?.remaining,'✦ 시전']].filter(x=>x[0]).map(([n,t])=>t+' '+n).join('　')
+ return [[p.faint30,'허기 기절 · 여관 숙박'],[b?.burn,'🔥 화상'],[b?.slow,'❄ 둔화'],[p.statuses.exhaust,'💧 탈진'],[p.statuses.overwork,'💫 과로'],[p.casting?.remaining,'✦ 시전']].filter(x=>x[0]).map(([n,t])=>t+' '+n).join('　')
 }
 // 생존한 전열이 있는 동안 원거리 기술과 암살자만 후열에 접근한다.
 function reachable(units,target,range,job){
@@ -984,20 +1016,21 @@ class Pack extends Battle{
    const id=this.queue.shift();
    if(!id){
     const status=icons(p,this);
-    if(tickStatuses(p)){this.emit(status+' · 행동 불가');continue}
+    if(p.faint30||tickStatuses(p)){this.emit(status+' · 행동 불가');continue}
     this.waiting=true;for(const v of this.units)if(v.pending)v.ready18=true;break
    }
    const u=this.units[id-1];if(u.hp)this.enemyMove(u)
   }
  }
  enemyMove(u){
+  if(tickDamage30(this,u))return;
   if(u.skip){const status=u.skip;u.skip=null;this.emit(u.name+' · '+status+' 행동 불가',u.id);return}
   const p=this.p,odd=++u.turn%2,name=u.race?u.race+' '+u.name+' '+u.id:u.name+' 슬라임';
   const bow=u.row==='rear',skill=move22(this,u);if(!skill)return
   const [move,base,spell=false]=skill;
   const hit=spell?rollMagic(95,100,this.rng):this.rng()*100<clamp(100-p.dodge-satietyEffect(p.satiety).dodge,0,100);
   const crit=hit&&rollCrit(this.rng),damage=hit?attackDamage((base+Math.max(0,Math.floor((Math.min(10,p.floor||1)-5)/3)))*(this.power181||1)*(this.round===1&&this.ambush==='monster'?CFG.ambushBoost:1),0,defense14(p),crit):0;
-  const active=(p.party||[]).filter(x=>!p.sleepers?.includes(x.name));
+  const active=(p.party||[]).filter(x=>!x.faint30&&!p.sleepers?.includes(x.name));
   const front=active.filter(x=>fronts.includes(x.job)),protect=bow&&front.filter(a=>a.plan26==='호위'&&!a.broken),blocked=u.row==='front'&&front.length;
   const pool=blocked?front:protect.length?protect:active;
   const tank=pool.find(x=>x.job==='탱커'&&!x.broken);
@@ -1061,7 +1094,7 @@ function combo22(b,a,u){const prev=u.mark22;if(!prev||b.round-prev.round>2||prev
 function spellPower(b,s,u,crit=false){s=adjusted(b.p,s);
  const element=affinity(elementOf(b.p,s),foeElement(u));
  const surprise=b.round===1&&b.ambush==='player'&&!s.castTurns?CFG.ambushBoost:1;
- return attackDamage(s.damage*power25(b.p,s)*surge30(b.p,s)*(b.p.world30?.school==='연계술'&&combo22(b,elementOf(b.p,s),u)?1.1:1)*(b.p.frontier?.escort&&!b.night&&!b.travel&&s.id!=="staff"?1.08:1)*element*surprise*envPower23(b.p.floor,elementOf(b.p,s))*(combo22(b,elementOf(b.p,s),u)&&combo22(b,elementOf(b.p,s),u)!=='재생'?1.25:1)*(b.p.satiety>80?1.05:b.p.satiety>60?1:b.p.satiety>40?.95:b.p.satiety>20?.85:b.p.satiety?.75:.6)*(['팔 부상','골절'].includes(b.p.injury)?.8:1),b.p.magicAttack+bonus(b.p),(u.defense||0)*(elementOf(b.p,s)==='공간'?.5:1),crit,s.id!=='staff')
+ return attackDamage(s.damage*(s.id==='staff'?1:1.18)*(b.p.injury?.8:1)*power25(b.p,s)*surge30(b.p,s)*(b.p.world30?.school==='연계술'&&combo22(b,elementOf(b.p,s),u)?1.1:1)*(b.p.frontier?.escort&&!b.night&&!b.travel&&s.id!=="staff"?1.08:1)*element*surprise*envPower23(b.p.floor,elementOf(b.p,s))*(combo22(b,elementOf(b.p,s),u)&&combo22(b,elementOf(b.p,s),u)!=='재생'?1.25:1)*(b.p.satiety>80?1.05:b.p.satiety>60?1:b.p.satiety>40?.95:b.p.satiety>20?.85:b.p.satiety?.75:.6)*(['팔 부상','골절'].includes(b.p.injury)?.8:1),b.p.magicAttack+bonus(b.p),(u.defense||0)*(elementOf(b.p,s)==='공간'?.5:1),crit,s.id!=='staff')
 }
 function spellCards(b,grid,line){
  grid.className='menuGrid spells';
@@ -1107,7 +1140,7 @@ const villagers=[
  ['길드 접수원','레나','어서 와! 혼자 내려갈 생각은 아니지? 오늘 온 사람들을 소개해 줄게.','동료와 파티 찾기','여관에서 하룻밤 묵으면 새 얼굴들이 와. 벌써 함께하는 동료는 떠나지 않으니 걱정 마!'],
  ['도서관장','오르빈','책에 없는 이야기를 가져왔나? 자네가 마주친 괴물 이야기도 한 장 적어 두었네.','도감 펼치기','같은 적을 다섯 번 쓰러뜨리면 공격 패턴을, 열 번이면 대응법을 기록하네.'],
  ['잡화상','자히르','이런, 가방이 꽤 가벼워 보이는데? 내려가기 전에 필요한 걸 골라 보게.','전리품 매입 · 물자 구매','마력이 바닥나면 포션을 못 마셔. 마지막 주문을 쓰기 전에 한 병 챙기는 게 좋지.'],
- ['의뢰 관리인','벨라','의뢰서 여섯 장 중 최대 세 장을 고르세요. 서명한 뒤에는 바꿀 수 없습니다.','의뢰 확인','다음 층에서 수행하고 다음 안식처에서 정산해요.'],
+ ['의뢰 관리인','벨라','의뢰서 여섯 장 중 최대 세 장을 고르세요. 서명한 뒤에는 바꿀 수 없습니다.','의뢰 확인','다음 안식처 직전 층까지 수행하고 안식처에서 정산해요.'],
  ['드워프 대장장이','브람','잘 왔네! 그 지팡이, 손볼 데가 좀 있군. 이쪽으로 가져와 봐.','장비와 강화','일곱 번째 강화부터는 무기가 깨질 수도 있어. 망치를 들기 전에 확률부터 확인하게.'],
  ['여관 주인','마르타','어서 오렴. 옷에 수정 가루가 잔뜩 묻었구나. 잠깐 쉬었다 갈래?','휴식과 숙박','잠깐 눈을 붙이는 건 한 번쯤 공짜야. 하룻밤 푹 자고 나면 길드에 새 사람들이 모인단다.'],
  ['마법 서점 주인','리셀','책장을 넘기는 소리가 들리니? 네 마력에 반응하는 책이 있나 봐.','마법서 고르기','얼음 슬라임에게 화염구를 써 봐. 불 슬라임에게 쓸 때보다 세 배나 강하단다.'],
@@ -1116,7 +1149,7 @@ const villagers=[
 let dialogue='welcome';
 let store=-1;
 function partyInfo(){
- return (p.party||[]).map(m=>m.name+'('+(title21(m))+')'+(m.broken?'[파손]':'')+'\u00a0'+m.hp+'/'+m.maxHp).join('　')+quests(p).filter(q=>!q.paid).map(q=>'　◇ '+q.title+' '+q.progress+'/'+q.goal+(expired(p,q)?' · 실패':q.progress>=q.goal?' · 완료 ('+q.due+'층 정산)':'')).join('')
+ return (p.party||[]).map(m=>m.name+'('+(title21(m))+')'+(m.faint30?'[허기 기절 · 여관 숙박]':'')+(m.broken?'[무기 파손 · 야영 정비 또는 대장간 교체]':'')+'\u00a0'+m.hp+'/'+m.maxHp).join('　')+quests(p).filter(q=>!q.paid).map(q=>'　◇ '+q.title+' '+q.progress+'/'+q.goal+(expired(p,q)?' · 수행 기한 종료':q.progress>=q.goal?' · 완료 ('+q.due+'층 정산)':'')).join('')
 }
 function town(i=-1,msg='',mode='welcome'){
  if(p.surface30&&i<0)return surface30();
@@ -1201,15 +1234,15 @@ function town(i=-1,msg='',mode='welcome'){
   line((p.team||'내 파티')+' · '+(p.party.length+1)+'/5명　동료는 라운드 끝에 자동 행동해요. HP가 0이면 영구 이탈합니다.');
   const info=m=>(m.path19?artSkill19(m).join(' · ')+' ｜ ':'')+m.sex+' · '+m.lineage+' · '+m.talent+' · Lv.'+m.level+' '+m.job+' · '+m.arm+' · '+m.trait+' · HP '+m.hp+'/'+m.maxHp+' · 공격 '+(m.atk+m.bonus+(m.plus||0));
   for(const m of p.party){
-   row(m.name+(m.hire?' · 용병':''),info(m),'추방',()=>{if(!confirm(m.name+'을 추방할까요? 다시 모집할 수 없으며 잦은 결별은 길드 평판에 영향을 줍니다.'))return '취소했어.';part(m,'추방');return '동료가 떠났다.'})
+   row(m.name+(m.hire?' · 용병':''),info(m),'퇴출 논의',()=>{meeting30(m);return '회의 진행 중'})
   }
   line('정식 동료는 계속 함께하고 용병 계약은 다음 휴식층에서 끝나요. 같은 성격의 동료가 있으면 공격 +1.');
   line('거절하면 비용이 들지 않아요. 여관에서 하루를 보내면 새 후보를 만날 수 있어요.');
   line('원정대 명성 '+company26(p).fame+' · 동료 대우 '+company26(p).care+' · 영입 보정 '+renown26(p)+'%p');if(doubt(p))line('길드 소문 · 잦은 결별로 새 동료가 경계하고 있어요. 같은 일행으로 5승할 때마다 소문이 잦아들어요.');
   function invite(group,name=''){
-   const m=group[0],cost=name?0:m.fee
+   const m=group[0],cost=name||!m.hire?0:m.fee
    row(name||m.name+(m.rare?' · ★ 희귀':''), (name?group.map(v=>v.name+' '+v.job+' Lv.'+v.level).join(' / '):info(m))+(m.declined?' ▸ “'+m.declined+'”':''),
-    m.declined?'거절함':m.taken?'합류함':name?'가입 신청':(m.hire?'고용 제안 ':'영입 제안 ')+cost+'G',
+    m.declined?'거절함':m.taken?'합류함':name?'가입 신청':m.hire?'용병 계약 '+cost+'G':'파티 모집 · 무료',
     ()=>{const result=offer166(p,group,name);storeRun();requestAnimationFrame(()=>{document.querySelector('.notice')?.scrollIntoView({block:'center'})});return result},
     0,!!(m.declined||m.taken||p.gold<cost||p.party.length+group.length>4||name&&(p.party.length||t.joined)))
   }
@@ -1261,10 +1294,10 @@ function town(i=-1,msg='',mode='welcome'){
   const list=quests(p);
   for(const q of list){
    const ok=q.progress>=q.goal;
-   row('['+rankOf(q)+'] '+q.title,q.progress+'/'+q.goal+' · '+q.due+'층 정산',q.paid?'수령 완료':expired(p,q)||p.floor===q.due&&!ok?'실패':'수령 '+q.reward+'G',()=>collect(p,q)?'보상 +'+q.reward+'G':false,0,!ok||q.paid||p.floor<q.due)
+   row('['+rankOf(q)+'] '+q.title,q.progress+'/'+q.goal+' · '+q.due+'층 정산',q.paid?'수령 완료':expired(p,q)||p.floor===q.due&&!ok?'실패 · 수행 층 종료':'수령 '+q.reward+'G',()=>collect(p,q)?'보상 +'+q.reward+'G':false,0,!ok||q.paid||p.floor<q.due)
   }
   if(p.floor<100){const missions=board17(p),active=list.filter(q=>q.origin===p.floor);
-   line('수락 '+active.length+'/3 · '+(p.floor+1)+'층에서 수행 · '+(p.floor+5)+'층 지급');
+   line('수락 '+active.length+'/3 · '+(p.floor+1)+'~'+(p.floor+4)+'층에서 수행 · '+(p.floor+5)+'층 지급');
    missions.forEach((m,j)=>{
     if(j%2===0)el('div',['◆  ','◆◆  ','◆◆◆  '][j/2]+m[4],'questTier tier'+j);
     const taken=list.some(q=>q.origin===p.floor&&q.key===m[0]),full=active.length>=3;
@@ -1438,22 +1471,22 @@ function transition(next,flash=false){if(transitioning)return;storeRun();transit
 function reset(){store=-1;$('practice').classList.add('hidden');eventOpen=false;animating=false;victoryRoom=null;p=makePlayer();prepare(p);p.inventory[3].count=4;p.equipment.wand=null;p.inventory[2]={id:'wand',count:1};rooms=generateDungeon();room=0;battle=null;chestOpen=false;chestAnimating=false;bagOpen=false;selected=-1;over=false;transitioning=false;menu='main';$('clearScreen').classList.add('hidden');$('victoryScreen').classList.add('hidden');$('mimicOverlay').classList.add('hidden');switchScene('map');say('연결된 방을 눌러 탐험하자. 보물상자에서 화염구 스킬북을 찾을 수도 있어.');refresh();}
 function neighbors(){return Object.values(rooms[room].links).filter(i=>!rooms[i].hidden);}
 function visit(id,ready=false){if(p.atHub||suspended||eventOpen||over||battle||bagOpen||chestOpen||transitioning||!neighbors().includes(id))return;if(!ready){
- if(p.camp===p.floor){if(!confirm('야영지를 철수하고 이동할까요?'))return;delete p.camp}
+ if(p.camp===p.floor)return camp16()
  if(p.cool)p.cool--;else if(p.party.length&&chance16(rooms[id].visited?5:night17(p)?48:35)){p.cool=1;return chat16(100,()=>visit(id,true),true)}
  if(p.left[0]?.hp>0&&p.left[0].trust>=40&&!p.left[0].hire&&p.party.length<4&&chance16(12)){const m=p.left[0];return speech26(m,null,'다시 만난 얼굴',m.name+' “한 번 더 함께 갈까?”',[['손을 내민다',()=>{p.left.shift();mood(m,15,10);m.joinedAt=p.floor;m.joinWins=m.wins;p.party.push(m);record26(p,m.name+' 재합류',m);visit(id,true)},p.party.length>=4],['지나친다',()=>visit(id,true)]])}
  }
  if(meet17(id))return;tick17(p,20);p.lastRoom=room;room=id;const r=rooms[id],first=!r.visited;hunger(p,first?2:.5);
- if(!p.satiety&&first){p.hp-=Math.ceil(p.maxHp*.03);p.mental=Math.max(1,p.mental-2)}
+ if(p.faint30)say('허기 기절 · 여관에서 숙박하세요.')
  if(p.injury==='출혈')p.hp-=1;if(endTravel())return;
  r.seen=true;r.visited=true;if(first){outing26(r);field30(p,r)}const heal=explorationStep(p);if(first&&!r.roll25&&r.type==='normal'&&!r.monster&&scene25(r)){refresh();return}if(roomInfo[r.type]&&!r.done){eventOpen=true;transition(showIncident);return}if(first)track(p,'탐험');if(r.monster&&!r.defeated){(r.foes||['green']).forEach(k=>record(k));battle=r.foes?new Pack(p,r.foes,Math.random,r.elite):new Battle(p,Math.random,true);animating=true;menu='intro';say(battle.intro);
 transition(()=>{switchScene('battle');refresh();animateActor('slime','bounce',850);setTimeout(()=>{battle.beginRound();resolveTurn()},2400)},true);return;}
 if(r.type==='chest'&&!r.chest.opened){chestOpen=true;$('chestObject').classList.remove('opened');$('chestObject').classList.remove('opening');$('mimicEyes').classList.add('hidden');$('takePotion').disabled=false;$('takePotion').textContent='상자 열기';$('closeChest').disabled=false;$('closeChest').textContent='돌아가기 (상자 포기)';transition(()=>{switchScene('chest');refresh();});say('보물상자를 발견했다!');}else if(r.type==='stairs'){say('계단을 발견했다. 준비가 되면 계단 버튼을 누르자.');refresh();}else{say(heal?`방을 탐험했다. HP +${heal} 자연 회복`:'방을 탐험했다.');refresh();}}
-function interact(){if(townFloor(p.floor)||eventOpen||chestOpen||transitioning)return;
+function interact(){if(p.camp===p.floor&&!battle&&!over)return camp16();if(townFloor(p.floor)||eventOpen||chestOpen||transitioning)return;
 const i=passage();if(i!==undefined){rooms[i].hidden=false;rooms[i].marked=true;say('돌문이 열렸다. 지도에서 비밀방을 선택하자.');chime(880,.7);refresh();return}
 if(rooms[room].type==='spring'&&!rooms[room].done){showIncident();return}
 if(over||battle||bagOpen||transitioning)return;const r=rooms[room];if(r.type==='stairs'){
  if(r.gate20&&!r.defeated&&r===rooms[room]&&!battle){battle=new Pack(p,r.foes);menu='intro';animating=true;switchScene('battle');refresh();setTimeout(()=>{battle.beginRound();resolveTurn()},1600);return}if(rooms.some(x=>x.gate20&&!x.defeated)||r.monster&&!r.defeated||p.floor===10&&rooms.some(x=>x.foes?.includes('lich')&&!x.defeated)){say('보스를 먼저 쓰러뜨려야 합니다.');return}
- const pending=quests(p).filter(q=>q.targetFloor===p.floor&&q.progress<q.goal);
+ const pending=quests(p).filter(q=>!q.paid&&(q.targetFloor===p.floor||q.due===p.floor+1)&&q.progress<q.goal);
  if(pending.length&&!confirm('내려가면 다음 의뢰에 실패해요.\n'+pending.map(q=>q.title+' '+q.progress+'/'+q.goal).join('\n')+'\n다음 구역으로 갈까요?'))return;
  hunger(p,5);delete p.camp;if(p.floor%5===0){
  milestone30(p,true);arrival(p,p.floor);prepare(p);shopping();rooms=[{x:0,y:0,links:{},type:'start',visited:true,seen:true}];room=0;town();return
@@ -1465,7 +1498,7 @@ if(over||battle||bagOpen||transitioning)return;const r=rooms[room];if(r.type==='
 }if(r.type==='chest'&&r.chest.opened){say('이미 처리한 상자다.');return;}if(r.type==='chest'&&!r.chest.opened){chestOpen=true;$('chestObject').classList.remove('opened');$('chestObject').classList.remove('opening');$('mimicEyes').classList.add('hidden');$('takePotion').disabled=false;$('takePotion').textContent='상자 열기';$('closeChest').disabled=false;$('closeChest').textContent='돌아가기 (상자 포기)';transition(()=>{switchScene('chest');refresh();});return;}say('이 방에는 조사할 대상이 없다.');}
 function openCurrentChest(){const c=rooms[room].chest;if(c.opened||chestAnimating)return;$('detail').disabled=true;chestAnimating=true;const result=openChest(p,c);track(p,'상자');storeRun();chime(result.mimic?77:880,.55);$('chestObject').classList.add('opening','opened');$('takePotion').disabled=true;$('closeChest').disabled=true;$('chestInfo').textContent='상자를 열고 있습니다…';if(result.mimic){setTimeout(()=>{$('mimicEyes').classList.remove('hidden');$('chestInfo').textContent='상자 안에서 붉은 눈이 번쩍인다!';},450);setTimeout(()=>{$('mimicOverlay').classList.remove('hidden');},1200);setTimeout(()=>{$('mimicOverlay').classList.add('hidden');chestAnimating=false;chestOpen=false;say('미믹의 기습! 현재 HP가 절반으로 감소했다.');transition(()=>{switchScene('map');refresh();});},2700);}else{setTimeout(()=>{chestAnimating=false;refresh();$('chestInfo').textContent=`✨ 보상 획득! ${result.gold}G`+(c.potion?` · ${ITEMS[c.potion].name} ×1`:'');$('takePotion').disabled=!c.potion;$('takePotion').textContent=c.potion?'포션 가져가기':'보상 확인';$('closeChest').disabled=false;$('closeChest').textContent='지도 돌아가기';say(`보물상자에서 ${result.gold}G 획득!`);},650);}}
 $('victoryContinue').onclick=()=>{if(!battle)return;if(battle.pending)return distribute(leaveVictory);leaveVictory()};
-function leaveVictory(){const b=battle;$('victoryScreen').classList.add('hidden');battle=null;victoryRoom=null;menu='main';delete p.sleepers;switchScene('map');refresh();if(b.travel&&p.returnTrip30)return arrive30();if(b.travel)return routeStep();chat16(b.loss?100:25,back16)};
+function leaveVictory(){const b=battle;$('victoryScreen').classList.add('hidden');battle=null;victoryRoom=null;menu='main';delete p.sleepers;switchScene('map');refresh();if(b.night&&p.camp===p.floor)return camp16();if(b.travel&&p.returnTrip30)return arrive30();if(b.travel)return routeStep();chat16(b.loss?100:25,back16)};
 function finish(win){if(!saveEnding30(win)){alert('세계 기록 저장 공간을 확인한 뒤 다시 시도하세요.');return}$('practice').classList.toggle('hidden',!win||drill);over=true;storeRun();chime(win?784:110,.9);$('clearTitle').textContent=win?'🎉 100층 클리어!':'💀 GAME OVER';$('clearInfo').textContent=`Lv.${p.level} · HP ${p.hp}/${p.maxHp} · 골드 ${p.gold}G`;ending26(win);$('clearScreen').classList.remove('hidden');addEndingPanel30(win);}
 function renderMap(){const map=$('map');map.replaceChildren();const xs=rooms.map(r=>r.x),ys=rooms.map(r=>r.y),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys),cell=76,pad=45,w=(maxX-minX)*cell+pad*2,h=(maxY-minY)*cell+pad*2;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.classList.add('mapSvg');const revealed=new Set([room,...rooms.flatMap((r,i)=>r.visited?[i,...Object.values(r.links)]:[])]);rooms.forEach((r,i)=>{if(r.hidden)revealed.delete(i);else if(r.marked)revealed.add(i)});const point=i=>[pad+(rooms[i].x-minX)*cell,pad+(rooms[i].y-minY)*cell];for(let i=0;i<rooms.length;i++){if(!revealed.has(i))continue;for(const j of Object.values(rooms[i].links)){if(!revealed.has(j)||j<i)continue;const [x1,y1]=point(i),[x2,y2]=point(j),line=document.createElementNS(svg.namespaceURI,'line');for(const [k,v] of Object.entries({x1,y1,x2,y2,stroke:'#9b8caf','stroke-width':8,'stroke-linecap':'round'}))line.setAttribute(k,v);svg.appendChild(line);}}
 for(let i=0;i<rooms.length;i++){if(!revealed.has(i))continue;const [x,y]=point(i),r=rooms[i],current=i===room,visited=r.visited,accessible=neighbors().includes(i);const g=document.createElementNS(svg.namespaceURI,'g');g.classList.add('roomNode');if(accessible&&!current)g.classList.add('accessible');g.setAttribute('transform',`translate(${x},${y})`);const rect=document.createElementNS(svg.namespaceURI,'rect');for(const [k,v] of Object.entries({x:-24,y:-22,width:48,height:44,rx:6,fill:current?'#e8b94f':(visited||r.marked)?(roomInfo[r.type]?.[2]||'#d5d9df'):'#5c667a',stroke:accessible?'#f4d18a':'#283243','stroke-width':accessible?3:2}))rect.setAttribute(k,v);g.appendChild(rect);const txt=document.createElementNS(svg.namespaceURI,'text');txt.setAttribute('text-anchor','middle');txt.setAttribute('dominant-baseline','middle');txt.setAttribute('fill',current?'#372919':visited?'#243042':'#f1f1f5');txt.setAttribute('font-size','19');txt.textContent=(visited||r.marked)&&roomInfo[r.type]?roomInfo[r.type][1]:(r.visited||r.marked)?(r.type==='stairs'?'⇧':r.type==='chest'?'◆':current?'★':'·'):(accessible?'?':'·');g.appendChild(txt);if(accessible&&!current){g.style.cursor='pointer';g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label','연결된 방으로 이동');g.addEventListener('click',()=>visit(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();visit(i);}});}svg.appendChild(g);}map.appendChild(svg);}
@@ -1589,6 +1622,7 @@ async function playPack(){
    line.textContent=e.text;await actFriend(e)
   }
   else if(e.kind==='last28'){await cinematic28(e.member+' · 마지막 행동',e.text,true,e.art)}
+  else if(e.fx==='dot30'){line.textContent=e.text;damagePop($('mob'+e.targets[0]),e.amount,false,false);await pause(480)}
   else if(!e.id&&e.fx==='charge'){
    drawMage(true);line.textContent=e.text+' · 남은 행동 '+(e.remaining||1)+'회';await effect28(stage,$('mage'),[],e.element||'불','charge')
   }else if(!e.id&&e.spellId&&e.damages){
@@ -1683,6 +1717,7 @@ async function resolveTurn(){storeRun();$('recap').style.display='';
  $('battleMenu').replaceChildren();$('recap').textContent='';$('foe').classList.remove('target');
  const note=msg=>{history.push(msg);$('recap').textContent=history.slice(-3).join('\n')};
  for(const e of battle.events.splice(0)){
+  if(e.kind==='dot30'){line.textContent=e.text;note(e.text);$('enemyLife').value=e.enemyHp;damagePop($('foe'),e.amount,false,false);await pause(480);continue}
   if(e.kind==='companion'){
    line.textContent=e.text;note(e.text);await actFriend(e);drawTeam(e.team);$('life').value=e.hp;
    if(e.enemyHp!==undefined)$('enemyLife').value=e.enemyHp;
@@ -1740,7 +1775,7 @@ function settle(){
  p.lastWard=0;if(!battle.travel&&!battle.night)rooms[room].defeated=true;storeRun();chime(784,.6);chime(988,.7,.04,.19);
  $('rewardXp').textContent='+'+battle.reward+' EXP';$('rewardGold').textContent='+'+battle.gold+' G';
  $('growth').innerHTML=battle.growth.map(g=>'레벨 업! Lv.'+p.level+'<br>'+describe(g)).join('<br>')+'<br>포만도 -'+(battle.round*2)+(p.floor<=5?' · 초반 승리 회복 HP 6% / MP 12% (탈진 중 MP 제외)':'');
- if(battle.news)$('growth').append(' · '+battle.news);if(battle.finds19)$('growth').append(' · '+battle.finds19.join(', ')+' 획득');if(battle.loot)$('growth').append(' · '+battle.loot+' 획득 (가방)');
+ if([p,...p.party].some(a=>a.faint30))$('growth').append(' · 허기 기절 · 여관 숙박 필요');if(battle.wounds30)$('growth').append(' · '+battle.wounds30.join(' / '));if(battle.news)$('growth').append(' · '+battle.news);if(battle.finds19)$('growth').append(' · '+battle.finds19.join(', ')+' 획득');if(battle.loot)$('growth').append(' · '+battle.loot+' 획득 (가방)');
  $('victoryContinue').textContent=battle.pending?'기여도 확인 · 전리금 분배':drill?'연습 끝내기':'계속';
  $('victoryScreen').classList.remove('hidden');actorMotion28($('mage'),'victory')
 }
@@ -1811,7 +1846,7 @@ function drawTeam(list){
   const [x,y]=free.splice(i,1)[0],unit=document.createElement('div');
   unit.className='friend';unit.dataset.name=m.name;unit.style.left=x+'%';unit.style.bottom=y+'%';
   const img=document.createElement('img');img.src='assets/ally'+m.art+'.png';img.alt=m.name+' '+m.job;
-  tint(img,m);if(m.broken)img.style.filter='grayscale(1)';
+  tint(img,m);if(m.broken||m.faint30)img.style.filter='grayscale(1)';
   const bar=document.createElement('i');bar.style.setProperty('--hp',100*m.hp/m.maxHp+'%');
   unit.append(bar,img);root.append(unit)
  }
@@ -2117,15 +2152,16 @@ function shopping(){
  const log=[];
  for(const m of p.party){
  const buy=(cost,label,act)=>{if(m.wallet<cost)return false;m.wallet-=cost;act();log.push(m.name+' · '+label+' −'+cost+'G');return true};
- if(m.injury)buy(4,'치료',()=>m.injury=null);
- if(m.satiety<70)buy(2,'식량',()=>m.satiety=Math.min(100,m.satiety+40));
+ if(!m.rations30&&m.wallet>=12)buy(2,'비상식량',()=>m.rations30=1);if(m.injury)buy(4,'치료',()=>m.injury=null);
+ if(!m.faint30&&m.satiety<70)buy(2,'식량',()=>m.satiety=Math.min(100,m.satiety+40));
  if(m.hp<m.maxHp)buy(4,'포션',()=>m.hp=Math.min(m.maxHp,m.hp+30));
  if(m.broken||!m.bonus)buy(10,'무기',()=>{m.broken=false;m.bonus=p.town.tier*3});
  if(!m.armor&&['탱커','딜러'].includes(m.job))buy(8,'보호구',()=>m.armor=2);
  if(!m.broken&&m.bonus<p.town.tier*3)buy(12,'상위 무기',()=>m.bonus=p.town.tier*3);
  if((m.armor||0)<Math.min(12,p.town.tier+1)&&['탱커','딜러'].includes(m.job))buy(9,'상위 보호구',()=>m.armor=Math.min(12,p.town.tier+1));
  const n=m.plus||0;
- if(!m.broken&&n<10&&m.wallet>=13+2*n&&m.trait!=='신중'){
+ // 파손 확률이 있는 강화는 플레이어가 대장간에서 직접 선택한다.
+ if(!m.broken&&n<10&&m.wallet>=13+2*n&&m.trait!=='신중'&&rates(n)[3]===0){
  const o={weapon:{plus:n},equipment:{wand:true},gold:m.wallet};const res=forge(o);m.wallet=o.gold;m.plus=o.weapon?.plus||0;if(!o.weapon){m.broken=true;m.bonus=0}
  log.push(m.name+' · 강화 −'+(3+2*n)+'G · '+(m.broken?'무기 파괴':res))
  }
@@ -2151,7 +2187,7 @@ function prepare(x){
  x.skills??=['bolt'];init28(x);x.scrap19??={};while(x.skills.length<6)x.skills.push(null);
  x.floor=x.floor||1;x.past??=[];x.met??={};x.encounters??={};x.minutes??=480;
  x.party=x.party||[];x.paths=x.paths||{};x.diary=x.diary||[];x.left=x.left||[];x.keeps=x.keeps||[];
- x.serial=x.serial||0;
+ x.serial=x.serial||0;for(const a of [x,...x.party])if(a.satiety===0)a.faint30=true;
  for(const m of [...x.party,...x.left,...(x.town?.candidates||[]),...(x.town?.teams||[]).flat()])identity(m);
  for(const m of x.party){if(!m.uid){m.uid=++x.serial;m.joinedAt=x.floor;m.joinWins=m.wins||0};if(m.wallet==null)m.wallet=0;init26(x,m);ascend19(x,m)}
  if(x.team&&!captain(x))x.leader=x.party[0]?.uid;
@@ -2165,6 +2201,23 @@ function mood(m,t,s,why){
  if(why)recall(m,why)
 }
 function bond(a,b,n){if(!b||a===b)return;for(const [u,v] of [[a,b],[b,a]])u.bonds[v.name]=clamp((u.bonds[v.name]||0)+n,-10,10)}
+function meeting30(m,reason){
+ const done=()=>town(1,'','service')
+ if(!p.party.includes(m))return done()
+ if(!reason)return modal(m.name+' · 퇴출 사유','회의 후 파티장이 최종 결정합니다.',
+ [...['전투 기여','신뢰 문제','성격 충돌','파티 구성'].map(r=>[r,()=>meeting30(m,r)]),['취소',done]])
+ const others=p.party.filter(a=>a!==m)
+ const replies={'전투 기여':m.broken?'무기를 고치면 다시 싸울 수 있어.':'다음 전투에서 맡을 역할을 정해 줘.','신뢰 문제':'어떤 일이 마음에 걸렸는지 듣고 싶어.','성격 충돌':'서로 지킬 선을 정해 보자.','파티 구성':'내가 빠진 자리는 누가 맡게 돼?'}
+ const opinions=others.map(a=>a.name+' · '+((a.bonds[m.name]||0)>1||a.trait==='헌신'?'조금 더 기회를 줬으면 해.':a.morale<40||a.trait==='냉정'?'지금 정리하는 편이 좋겠어.':'다음 거점까지 지켜보자.'))
+ function decide(choice){
+ if(!p.party.includes(m))return done()
+ const msg=m.name+' · '+reason+' · '+choice
+ if(choice==='퇴출')part(m,'추방')
+ else mood(m,choice==='유예'?-1:1,choice==='유예'?-2:2,msg)
+ record26(p,msg);town(1,msg,'service')
+ }
+ modal('파티 회의 · '+reason,[m.name+' · '+replies[reason],...opinions,'퇴출 시 남은 동료의 신뢰와 사기가 하락합니다.'].join('\n\n'),['퇴출','유예','철회'].map(c=>[c,()=>decide(c)]))
+}
 function part(m,why){
  if(!p.party.includes(m))return;if(!m.hp&&p.world30?.spouseId===m.uid)delete p.world30.spouseId;for(const a of p.party)if(a.partner30===m.uid)delete a.partner30;delete m.partner30;history17(p,m,why);if(why.includes('추방'))company26(p).care-=3;
  p.stable=0;
@@ -2177,17 +2230,18 @@ function part(m,why){
  const close=(v.bonds[m.name]||0)>=4;
  mood(v,m.hp?-10:-8,close?-35:-15,m.name+' '+why);
  if(!m.hp&&v.gift==='복수심'){v.revealed=true;v.atk+=2}
- if(close&&why==='추방'&&chance16(40))part(v,'동반 탈퇴')
+ 
  }
 }
 function harm(a){a.injury=pick16(wounds.filter(k=>a.injury!==k))}
 function consume(id){const i=p.inventory.findIndex(v=>v?.id===id);if(i<0)return false;if(!--p.inventory[i].count)p.inventory[i]=null;return true}
-function feed(a){if(a.satiety>=100||!consume('bread'))return false;a.satiety=Math.min(100,a.satiety+40);if(a!==p)mood(a,1,3,'식량을 나눠 줬다');return true}
+function feed(a){if(a.faint30||a.satiety>=100||!consume('bread'))return false;a.satiety=Math.min(100,a.satiety+40);if(a!==p)mood(a,1,3,'식량을 나눠 줬다');return true}
 function hunger(x,n){
  prepare(x);
  for(const a of [x,...x.party]){
   a.satiety=Math.max(0,roundHP(a.satiety-n*(a.gift==='생존주의자'?.75:1)*(x.party.some(z=>z.gift==='식량 관리')?.9:1)));
-  if(a!==x&&a.satiety<=35&&countItem(x,'bread')>1&&x===p)feed(a);
+  if(!a.satiety&&!a.faint30){a.faint30=true;record26(x,(a===x?'주인공':a.name)+' · 허기 기절 · 여관 숙박 필요')}
+  if(!a.faint30&&a!==x&&a.satiety<=35&&countItem(x,'bread')>1&&x===p)feed(a);
   if(!a.satiety&&a!==x)mood(a,0,-4)
  }
 }
@@ -2200,7 +2254,14 @@ function moraleWin(b){
  const x=b.p;prepare(x);if(!b.loss)stableWin(x);
  const boss=b.units?.some(u=>(u.phase||u.kind==='warden')),elite=b.units?.some(u=>u.elite);
  const hard=b.round>=7||x.hp<x.maxHp*.3||b.loss;
- const entries=[];win26(b,boss);battleSchool30(b);
+ const entries=[];
+ for(const a of [x,...x.party]){
+ if(!a.injury&&a.hp>0&&a.hp<a.maxHp*.35&&b.startHP30?.[a.uid||0]>a.hp&&b.rng()<.25){
+ harm(a);const msg=(a===x?'주인공':a.name)+' · '+a.injury+' (공격 피해 −20%)'
+ record26(x,msg);(b.wounds30??=[]).push(msg)
+ }
+ }
+ win26(b,boss);battleSchool30(b);
  for(const m of x.party){
   m.wins++;mood(m,boss?5:elite?3:1,(boss?10:elite?5:2)-(hard?5:0)-(m.hp<m.maxHp*.3?10:0));
   if(m.promise){if(x.gold>=5){x.gold-=5;mood(m,6,8,'약속을 지켰다')}else mood(m,-12,-10,'약속을 어겼다');m.promise=false}
@@ -2236,14 +2297,18 @@ function modal(title,body,choices,scene=''){
  ['000000000030','000000000330','000000000340003','00030000334003','00003003334403','00003303454433','000034334554430','000033444554433','000334445565443','0003344555654433','0003345555665433','000034556666543','00000345565543','00112233444332211','012233222222233221','011111223332211111','000122111111221','000111000000111'].forEach((r,y)=>[...r].forEach((v,x)=>{if(+v){g.fillStyle=colors[v];g.fillRect(x,y,1,1)}}));c.style.animation='flame16 .48s infinite alternate steps(3)';c.style.transformOrigin='bottom';art.append(c)}
  d.append(art)}
  const txt=document.createElement('p');txt.textContent=body;d.append(txt);
+ if(typeof body==='string'&&body.length>170&&choices.length===1&&!scene&&!title.includes('회의')){
+ const split=body.slice(0,160).search(/[.。!?] |\n/)
+ if(split>0){txt.textContent=body.slice(0,split+1);const more=document.createElement('details'),summary=document.createElement('summary'),rest=document.createElement('p');summary.textContent='자세히 보기';rest.textContent=body.slice(split+1).trim();more.append(summary,rest);d.append(more)}
+ }
  for(const [label,fn,off] of choices){const btn=document.createElement('button');btn.textContent=label;btn.disabled=!!off;btn.onclick=()=>{if(!btn.isConnected||!d.open)return;d.close();fn();storeRun()};d.append(btn)}
  d.oncancel=e=>e.preventDefault();if(!d.open)d.showModal();d.scrollTop=0
 }
 function back16(){if(over)return;if(townFloor(p.floor))town();else refresh()}
 function report16(text,fn=back16){note16(text);modal('원정 기록',text,[['계속',fn]])}
 function chat16(rate,done,force=false){
- if(!p.party.length||!force&&!chance16(rate))return done();
- const a=pick16(p.party),b=pick16(p.party.filter(m=>m!==a));
+ const awake=p.party.filter(m=>!m.faint30);if(!awake.length||!force&&!chance16(rate))return done();
+ const a=pick16(awake),b=pick16(awake.filter(m=>m!==a));
  if(force&&a.trust>=30&&chance16(40))return conversation30(a,b,done);
  const respond=(t,s,text)=>{mood(a,t,s,text);record26(p,a.name+' “'+text+'”',a);speech26(a,null,'답변','“'+text+'”',[['계속',done]])};
  if(a.trust<30){
@@ -2261,11 +2326,20 @@ function chat16(rate,done,force=false){
  ['격려한다 · 정신력 5',()=>{p.mental-=5;respond(3,12,'조금 더 버텨 볼게.')},p.mental<=5],
  ['승리 후 5G를 약속한다',()=>{a.promise=true;respond(0,8,'약속한 거야.')},a.promise],
  ['버티라고 다그친다',()=>respond(-7,-8,'내 목숨은 안중에도 없군.')]])
- if(b&&(a.bonds[b.name]||0)<=-5)return speech26(a,b,'깊어진 갈등',a.name+' “'+b.name+'과는 더 못 싸우겠어.”',[['직접 중재한다 · 정신력 5',()=>{p.mental-=5;bond(a,b,4);respond(2,5,'다시 한번 맞춰 보지.')},p.mental<=5],['둘의 문제로 남겨 둔다',()=>{mood(b,-2,-6);respond(-3,-8,'또 외면하는군.')} ]]);
- if(b&&chance16(50))return speech26(a,b,'엇갈린 의견',a.name+' “'+b.name+'이 또 나 혼자 싸우게 뒀어.”',[
+ if(b&&p.dispute30!==p.floor&&(a.bonds[b.name]||0)<=-5&&(p.dispute30=p.floor))return speech26(a,b,'깊어진 갈등',a.name+' “'+b.name+'과는 더 못 싸우겠어.”',[['직접 중재한다 · 정신력 5',()=>{p.mental-=5;bond(a,b,4);respond(2,5,'다시 한번 맞춰 보지.')},p.mental<=5],['둘의 문제로 남겨 둔다',()=>{mood(b,-2,-6);respond(-3,-8,'또 외면하는군.')} ]]);
+ if(b&&p.floor!==p.dispute30&&chance16(50)){
+ p.dispute30=p.floor
+ if(a.satiety<55||b.satiety<55)return speech26(a,b,'식량 배분',a.name+' “남은 빵을 어떻게 나눌 거야?”',[
+ ['더 배고픈 사람에게 준다',()=>{feed(a.satiety<b.satiety?a:b);bond(a,b,1);respond(2,3,'그래, 순서를 지키자.')},!countItem(p,'bread')],
+ ['비상식량으로 남긴다',()=>respond(-1,-2,'다음에는 꼭 챙겨 줘.')]])
+ if(a.injury||b.injury)return speech26(a,b,'부상자 호위',a.name+' “이 상태로 계속 걸을 거야?”',[
+ ['응급처치 · 약초 2',()=>{p.herbs-=2;(a.injury?a:b).injury=null;respond(3,5,'이제 좀 낫겠어.')},p.herbs<2],
+ ['속도를 낮춘다 · 20분',()=>{tick17(p,20);respond(1,2,'같이 가자.')} ]])
+ return speech26(a,b,'엇갈린 의견',a.name+' “'+b.name+'이 또 나 혼자 싸우게 뒀어.”',[
  [a.name+' 편을 든다',()=>{bond(a,b,-2);mood(b,-6,-3);respond(4,3,'내 말을 믿어주는군.')}],
  ['서로 엄호할 방법을 찾는다',()=>{bond(a,b,2);mood(b,2,3);respond(2,4,'다음엔 신호를 줄게.')}],
  ['알아서 해결하게 둔다',()=>{bond(a,b,-1);respond(-3,-4,'결국 또 내 몫이군.')} ]])
+ }
  if(a.memo.length&&chance16(40))return speech26(a,null,'지난 일',a.name+' “'+pick16([...(a.past26||[]),...a.memo])+' …그때 생각이 나네.”',[
  ['이야기를 들어준다',()=>{a.revealed=true;respond(2,4,'내 목표는 '+a.dream+'이야.')}],['길을 재촉한다',()=>respond(-2,-2,'지금은 바쁜가 보군.')]])
  speech26(a,null,a.name+'의 부탁',battle?'“엄호해 줘. 빈틈을 노려 볼게.”':'“남은 식량을 조금 나눠 줄 수 있어?”',[
@@ -2278,7 +2352,8 @@ function journal(){
  const people=[p,...p.party];const actions=p.party.map(m=>[m.name+' · '+m.lineage+' / 동료 상세',()=>legend(m)]);
  for(const a of people){
  const name=a===p?'마법사':a.name;
- if(a.satiety<100)actions.push([name+'에게 식량 지급',()=>{feed(a);journal()},!countItem(p,'bread')]);
+ if(a!==p)actions.push([name+'에게 식량 요청 · 보유 '+(a.rations30||0),()=>report16(shareFood30(a),journal),!a.rations30||a.faint30]);
+ if(!a.faint30&&a.satiety<100)actions.push([name+'에게 식량 지급',()=>{feed(a);journal()},!countItem(p,'bread')]);
  if(a.injury)actions.push([name+' 응급처치 · 붕대 1',()=>{p.med--;a.injury=null;journal()},!p.med]);
  if(a!==p&&a.hp<a.maxHp)actions.push([name+' 포션 치료',()=>{consume('hp');a.hp=Math.min(a.maxHp,a.hp+30);mood(a,2,2);journal()},!countItem(p,'hp')])
  }
@@ -2320,13 +2395,14 @@ function flee(){
  room=p.lastRoom||0
  }
  p.lastWard=0;battle=null;delete p.sleepers;menu='main';switchScene('map');refresh();
- report16('후퇴 · '+p.injury+' / −'+gold+'G\n잃은 물품  '+(loss.join(', ')||'없음'),b.travel?routeStep:back16)
+ report16('후퇴 · '+p.injury+' / −'+gold+'G\n잃은 물품  '+(loss.join(', ')||'없음'),b.travel?routeStep:b.night&&p.camp===p.floor?camp16:back16)
  }}]])
 }
 function roadCount(n,r=Math.random()){
  return [[55,85,95],[35,70,90],[20,55,85],[10,40,75],[5,25,60]][clamp(Math.ceil(n/2)-1,0,4)].filter(v=>r*100>=v).length
 }
 function goHome(){
+ if(p.camp===p.floor)return camp16()
  if(p.floor<6||p.atHub)return;
  modal(hub17(p)+'층 거점으로 귀환','길에서 최대 3번 전투가 벌어집니다. 정비 후에는 '+(hub17(p)+1)+'층 입구에서 출발합니다.',[
  ['계속 탐험',back16],['귀환 시작',()=>{
@@ -2363,14 +2439,29 @@ function pitch(){
  modal('모닥불을 피울까?', '야영 도구 '+p.kit+'/'+p.kitMax+' · 한 층에 한 번\n기본 수면 습격 위험 '+risk16()+'%',[
  ['설치 · 내구도 −1',()=>{p.kit--;p.camp=p.floor;(p.camps||(p.camps=[])).push(p.floor);chat16(80,camp16)}],['돌아가기',back16]],'camp')
 }
+function shareFood30(m){
+ if(!p.party.includes(m)||m.faint30||!m.rations30)return '나눌 식량이 없어.'
+ if(m.satiety<=35||m.trust<(m.trait==='이기적'?65:40))return m.name+' · 나도 먹을 게 필요해.'
+ if(!addItem(p,'bread'))return '가방에 빈칸이 필요해.'
+ m.rations30--;recall(m,'식량을 나눠 줬다');return m.name+' · 식량을 건넸다. 가방 +1'
+}
 function camp16(){
- const actions=[['식사 · 일행에게 식량 자동 분배',()=>{for(const a of [p,...p.party].sort((a,b)=>a.satiety-b.satiety))if(a.satiety<=80)feed(a);rest16('meal',p,5)}],
- ['고기 스튜 · 고기 2 → 전원 포만도 +50 / HP +15',()=>{p.meat-=2;for(const a of [p,...p.party]){a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}rest16('meal',p,5)},p.meat<2],
+ const actions=[['식사 · 식량 1개당 포만도 +40',()=>{
+ const changes=[]
+ for(const a of [p,...p.party].sort((a,b)=>a.satiety-b.satiety)){
+ const before=a.satiety
+ if(feed(a))changes.push((a===p?'나':a.name)+' '+before+' → '+a.satiety)
+ }
+ if(changes.length)tick17(p,15)
+ report16(changes.join('\n')||'식량이 부족하거나 모두 배부릅니다.',camp16)
+ }],
+ ['동료에게 식량 요청',()=>modal('비상식량','동료가 가진 식량을 부탁합니다.',[...p.party.map(m=>[m.name+' · '+(m.rations30||0)+'개',()=>report16(shareFood30(m),camp16),!m.rations30]),['뒤로',camp16]]),!p.party.length],
+ ['고기 스튜 · 고기 2 → 전원 포만도 +50 / HP +15',()=>{p.meat-=2;for(const a of [p,...p.party]){a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}tick17(p,15);camp16()},p.meat<2],
  ['응급처치 · 약초 2개로 일행 부상 치료',()=>{p.herbs-=2;for(const a of [p,...p.party])a.injury=null;camp16()},p.herbs<2],
  ...campOptions26(),
  ['짧은 휴식 · HP/MP 20% · 습격 15%',()=>rest16('short',p,15)],
- ['수면 · 불침번 선택',guards16],['철수',()=>{delete p.camp;back16()}]];
- modal('모닥불 곁에서','정비·연구·정찰 중 한 가지 · 각 40분\n식량 '+countItem(p,'bread')+'　고기 '+p.meat+'　약초 '+p.herbs+'\n식사와 휴식 중 한 가지를 마치면 철수합니다.',actions,'camp')
+ ['수면 · 불침번 선택',guards16],['야영지를 정리한다',()=>{delete p.camp;back16()}]];
+ modal('모닥불 곁에서','정비·연구·정찰 중 한 가지 · 각 40분\n식량 '+countItem(p,'bread')+'　고기 '+p.meat+'　약초 '+p.herbs+'\n야영지를 정리할 때까지 이곳에 머뭅니다.',actions,'camp')
 }
 function guards16(){
  const options=p.party.length?[p,...p.party].map(a=>{
@@ -2380,7 +2471,7 @@ function guards16(){
  modal('오늘 밤의 경계','경비는 회복하지 않습니다. 잠든 인원은 매 라운드 깨어날 수 있습니다. 경비가 패하면 전멸할 수 있습니다.',[...options,['뒤로',camp16]],'camp')
 }
 function rest16(kind,guard,risk,alarm=false){tick17(p,kind==="sleep"?480:60);
- delete p.camp;const sleeping=kind==='sleep';
+ const sleeping=kind==='sleep';
  const run=()=>{
  if(guard&&guard!==p&&guard.trust<25&&chance16(45)){part(guard,'야간 도주');guard=null;risk+=20}
  if(!chance16(risk)){
@@ -2390,7 +2481,7 @@ function rest16(kind,guard,risk,alarm=false){tick17(p,kind==="sleep"?480:60);
  a.hp=Math.min(a.maxHp,roundHP(a.hp+a.maxHp*rate));a.mp=Math.min(a.maxMp,a.mp+Math.ceil(a.maxMp*rate));
  if(a===p){if(sleeping)p.mental=Math.min(100,p.mental+30);p.statuses.exhaust=0}else mood(a,0,8)
  }
- return report16(sleeping?'무사히 아침이 밝았다.':'모닥불을 정리하고 길을 나선다.')
+ return report16(sleeping?'무사히 아침이 밝았다.':'휴식을 마쳤다.',camp16)
  }
  const ids=p.floor>10?patrol20(p.floor):p.floor===1?['green']:p.floor===2?['fire','ice']:p.floor===6||p.floor===7?['axe','hunter']:p.floor<=5?['knife','archer']:['blade','bonebow'];
  if(sleeping&&guard===p)p.sleepers=p.party.map(m=>m.name);
@@ -2406,7 +2497,7 @@ function rest16(kind,guard,risk,alarm=false){tick17(p,kind==="sleep"?480:60);
  for(const a of p.party)if(!awake.includes(a)&&chance16((({궁수:35,암살자:40,탱커:20,힐러:15})[a.job]||25)+(call?20:0)))awake.push(a);
  if(!awake.length)return deadNight(n);
  for(const a of awake){
- if(a.broken||a===guard&&call)continue;
+ if(a.faint30||a.broken||a===guard&&call)continue;
  const t=sim.alive()[0];t.hp=Math.max(0,t.hp-a.atk-(a.bonus||0));
  if(!sim.alive().length)return report16('야간 습격 · '+watch+'의 경계 중 '+n+'라운드 만에 격퇴했다. 수면이 중단됐다.')
  }
@@ -2502,7 +2593,7 @@ function boot(){
    if(c.mimic){chestOpen=false;switchScene('map');say('미믹의 공격을 받았다.')}
    else{switchScene('chest');$('chestObject').classList.toggle('opened',c.opened);$('closeChest').textContent=c.opened?'지도 돌아가기':'돌아가기 (상자 포기)'}
    refresh()
-  }else if(townFloor(p.floor)){town()}else{switchScene('map');refresh()}
+  }else if(townFloor(p.floor)){town()}else{switchScene('map');refresh();if(p.camp===p.floor)camp16()}
  }
 }
 window.addEventListener('pagehide',storeRun);
