@@ -66,7 +66,7 @@ function surface30(){
  const grid=el('div','','village');grid.style.height=grid.clientWidth+'px';
  const options=[['안내자',tutorial30],['모험가 길드',guild30],['기록 도서관',()=>library30()],['잡화점',()=>town(3)],['은퇴 주택',neighborhood30],['대장간',()=>town(5)],['여관',()=>town(6)],['마법 연구소',research30],['던전 입구',leaveSurface30]];
  for(const [name,fn] of options){const b=el('button','','',grid);el('span',name,'',b);b.onclick=()=>fn()}
- const aux=el('div','','menuGrid');for(const [name,fn] of [['파티 지휘 · 동료 요청',()=>partyDesk30(surface30)],['공동묘지',grave30],['마법 서점',()=>town(7)],['연습과 도전',training30],['세계 기록 백업',backup30],['원정대 관계 기록',relationship30]]){const b=el('button',name,'',aux);b.onclick=fn}
+ const aux=el('div','','menuGrid');for(const [name,fn] of [['파티 지휘 · 동료 요청',()=>partyDesk30(surface30)],['소문과 평판',()=>rumorsPanel30(surface30)],['공동묘지',grave30],['마법 서점',()=>town(7)],['연습과 도전',training30],['세계 기록 백업',backup30],['원정대 관계 기록',relationship30]]){const b=el('button',name,'',aux);b.onclick=fn}
 }
 function enterSurface30(first=false,walk=false){if(first)run30(p).guide=true;if(!first){if(p.surface30||!p.atHub||p.floor<5||(!walk&&p.gold<250))return;if(!walk)p.gold-=250;p.surfaceReturn30={floor:p.floor,town:p.town,blessing:p.blessing};}const temp={...p,party:[],past:[],company26:{...p.company26,log:[]}};arrival(temp,5);p.town=temp.town;p.floor=1;p.surface30=true;p.atHub=true;room=0;rooms=[{type:'start',links:{},visited:true,seen:true,x:0,y:0}];surface30()}
 function leaveSurface30(){if(!p.surface30)return;const ret=p.surfaceReturn30;delete p.surface30;delete p.surfaceReturn30;store=-1;if(ret){p.floor=ret.floor;p.town=ret.town;p.blessing=ret.blessing;p.atHub=true;town();return}p.atHub=false;p.floor=1;rooms=floorRooms(1);room=0;switchScene('map');say('첫 원정 · 1층으로 출발했다.');refresh();trail30()}
@@ -110,7 +110,7 @@ function field30(x,room){
  r.clues??=[]
  if(!room.monster&&!r.clues.includes(i)&&!r.rescue){r.clues.push(i);record26(x,'비문 발견 · '+notes30[i]);note16(notes30[i]);return}
  const a=r.rivals.find(a=>a.status==='실종'&&a.floor===x.floor)
- if(a&&r.rescue===a.name){a.status='구조 완료';delete r.rescue;x.gold+=50;company26(x).fame+=4;record26(x,a.name+' 구조 · 50G');note16(a.name+' 구조 완료')}
+ if(a&&r.rescue===a.name){a.status='구조 완료';delete r.rescue;x.gold+=50;company26(x).fame+=4;whisper30(x,'rescue',a.name+' 원정대를 구해 돌아왔다.',4);record26(x,a.name+' 구조 · 50G');note16(a.name+' 구조 완료')}
 }
 function fieldJournal30(){
  const r=run30(p),i=Math.floor((p.floor-1)/20)
@@ -322,6 +322,7 @@ function relationsPanel30(done){
 function partyDesk30(done){
  const back=()=>partyDesk30(done)
  modal('파티 지휘',p.party.map(m=>lane30(m)+' · '+m.name+' · '+(m.plan26||'자율')+(m.faint30?' · 기절':m.broken?' · 무기 파손':'')).join('\n')||'합류한 동료가 없습니다.',[
+ ['개인 이야기 · 마음 돌보기',()=>storiesPanel30(back)],
  ['동료에게 요청',()=>requests30(back),!p.party.length],
  ['진형 · 개인 전술',()=>formation30(back),!p.party.length],
  ['전체 전술',()=>tactic26(back),!p.party.length],
@@ -355,7 +356,7 @@ function requestResult30(x,m,k,b){
  let msg,returned=false
  if(k==='heal'){
   if(m.job!=='힐러'||m.mp<5||m.broken||x.hp>=x.maxHp||x.statuses.exhaust)return '지금은 치료할 수 없어.'
-  const n=Math.min(x.maxHp-x.hp,Math.ceil((10+m.atk)*(lane30(m)==='중열'?1.2:1)))
+  const n=Math.min(x.maxHp-x.hp,Math.ceil((10+m.atk)*(b?penalty30(b,m,false):1)*(lane30(m)==='중열'?1.2:1)))
   m.mp-=5;x.hp=roundHP(x.hp+n);msg='치료 · HP +'+n+' / 동료 MP −5'
  }else if(k==='gold'){
   if(b||m.wallet<15||m.gaveGold30===x.floor)return '여윳돈이 없어.'
@@ -474,4 +475,188 @@ function spendStock30(m,key){
  m[key]--
  if(!(m.held30?.[key]>0))return false
  m.held30[key]--;return true
+}
+
+// 직업 | 제목 | 단서 | 고백 | 선택 A | 답변 A | 선택 B | 답변 B | 이후 대화 A | 이후 대화 B
+const tales30=`탱커|문 안쪽의 손자국|문을 닫기 전에 꼭 두 번 두드려 줘.|옛날에 후퇴문을 닫은 건 나야. 세 번째 두드리는 소리를 듣고서야 한 명이 남은 걸 알았어.|새 신호를 정하자|두 번 두드리고 전원 이름을 부르는 거야. 나부터 해 볼게.|그 사람 이야기를 듣는다|이름은 이든이야. 늘 방패 안쪽에 농담을 써 줬어.|오늘도 마지막 이름까지 다 들었어.|이 농담은 이든이 쓴 거야. 읽어 볼래?
+탱커|빌린 문장|이 방패의 사자는 왼발이 없어. 내가 갈아냈거든.|난 기사가 아니야. 죽은 주인의 방패를 들고 나오니 사람들이 경례를 하더라.|방패에 새 문장을 그리자|우리 첫 야영지의 모닥불을 그리고 싶어.|문장을 지우자|쇠판 하나면 충분해. 그 뒤에 누가 서는지가 중요하니까.|불꽃 하나 더 그렸어. 새 동료 몫이야.|아무 문장도 없으니 흠집이 더 잘 보이네.
+탱커|세 번째 종|저 울림이 들려? 내가 살던 마을 종하고 똑같아.|수문을 열어 아랫마을을 침수시켰어. 물을 돌리지 않으면 광산 사람들이 죽을 상황이었지.|두 마을에 편지를 쓰자|받는 사람이 화를 내더라도 끝까지 읽을게.|그날의 지도를 복원하자|물길부터 그릴게. 다음 사람은 다른 길을 찾을지도 몰라.|편지 첫 줄을 드디어 썼어. 내 이름으로.|여기 지류가 하나 더 있었네. 그때 봤다면 어땠을까.
+탱커|작은 장화|가방 속 장화는 팔지 마. 한 짝뿐이라도.|딸이 처음 만든 장화야. 난 딸이 구두장이가 되는 걸 반대하고 집을 나왔어.|사과할 말을 연습하자|잘 만들었다. 그 말을 왜 한 번도 못 했을까.|다른 한 짝을 주문하자|주문서에 내 발 크기를 쓰면 금방 알아보겠지.|오늘은 변명 없이 말할 수 있을 것 같아.|돌아가는 길엔 새 장화를 신고 싶어.
+딜러|무딘 칼끝|날은 갈아도 끝은 그대로 둬.|결투에서 이기려고 동생 칼에 금을 냈어. 그 뒤로 동생은 검을 잡지 않아.|사실을 고백하자|용서를 기대하지 않고 말할게.|함께 검을 고치자|먼저 망치질부터 다시 배우겠어.|편지를 접을 때 손이 덜 떨렸어.|오늘은 망치 소리가 꽤 고르지?
+딜러|붉은 모래|신발에 모래가 들어가면 자꾸 관중 소리가 들려.|투기장의 연승 기록은 짜인 거였어. 내 마지막 상대만 그걸 몰랐지.|경기 기록을 바로잡자|우승패 뒷면에 진짜 순서를 새길게.|마지막 상대에게 사과하자|그 사람 이름부터 제대로 알아야겠어.|이제 승수를 세는 버릇이 없어졌어.|다시 만난다면 먼저 검을 내려놓을 거야.
+딜러|절반의 악보|싸울 때 내가 박자를 세면 너무 시끄럽니?|나는 무용단 출신이야. 다친 무용수 대신 전장에 나간 뒤로 춤을 춘 적이 없어.|발동작을 가르쳐 줘|왼발부터. 그래, 벌써 합이 맞잖아.|다음 공연을 구상하자|제목은 계단이 좋겠어. 자꾸 아래로 가는 춤이야.|발을 맞추니 등 뒤를 볼 필요가 없네.|마지막 장면은 다 같이 지상으로 뛰어오르는 거야.
+딜러|빈 칼집|칼집이 두 개인 이유는 나중에 말해 줄게.|한 자루는 스승의 유품이었어. 동료 약값을 치르느라 팔았지.|스승의 말을 기억하자|칼보다 사람을 먼저 세라셨지. 이제 좀 이해돼.|다시 살 계획을 세우자|어떤 상인에게 넘겼는지 수첩에 적어 뒀어.|오늘도 돌아갈 사람부터 세었어.|값을 치를 때까지 칼집은 비워 둘래.
+궁수|깃 없는 화살|저기 흰 깃을 보면 알려 줘. 쏘지는 말고.|실종된 언니가 나한테만 가르쳐 준 표식이야. 흰 깃은 따라오지 말라는 뜻이야.|언니의 뜻을 존중하자|그럼 여기서 기다린다는 표식을 남길게.|안전한 귀환로를 표시하자|화살촉이 지상을 향하면 알아볼 거야.|흰 깃 옆에 내 깃도 묶었어.|길을 잃은 다른 사람도 저 화살을 보겠지.
+궁수|유리 눈|멀리 있는 횃불이 두 개로 보여. 넌 몇 개야?|왼쪽 눈이 거의 안 보여. 길드 검사를 통과하려고 시력표를 외웠어.|거리 신호를 정하자|가까우면 한 번, 멀면 두 번. 부탁할게.|길드에 사실을 알리자|검사를 다시 받겠어. 이번엔 네가 같이 와 줄래?|네 신호가 내 왼쪽 눈이야.|검사표에 정찰 대신 경계 근무를 적었어.
+궁수|검은 우편낭|길드 봉인에 새가 거꾸로 찍힌 거 봤어?|난 우편배달부였어. 마지막으로 받은 구조 편지를 아직 열지 못했어.|같이 편지를 읽자|구조 요청이 아니었어. 돌아왔다는 소식이야.|보낸 사람을 찾아가자|봉투에 적힌 여관이 아직 남아 있으면 좋겠다.|이젠 낭 안에 답장만 남았어.|마을 종탑 옆 여관이래. 길을 기억해 뒀어.
+궁수|바람 없는 숲|나뭇잎 소리가 없는 곳은 아직도 어색해.|고향의 마지막 나무를 베어 이 활을 만들었어. 씨앗은 세 알 남았고.|숲으로 돌아가 심자|한 알씩 서로 다른 언덕에 심을게.|마을 사람들과 나누자|아이들한테 나무 이름부터 알려 줘야지.|오늘도 씨앗 주머니가 무사해.|언젠가 그늘을 빌리러 가자.
+암살자|지워진 이름|내 이름을 부르면 가끔 대답이 늦지?|지금 쓰는 이름은 나 대신 죽은 친구의 것이야. 내 이름은 오래전에 버렸어.|어떻게 불리고 싶어?|지금은 이 이름이 좋아. 내가 골랐으니까.|친구 이야기를 들려줘|빵 끝부분을 좋아하던 사람이었어. 별것 다 기억나네.|네가 부르면 이제 바로 돌아볼 수 있어.|빵 끝은 남겨 줘. 오늘은 내가 먹을래.
+암살자|잠긴 출구|자물쇠 안쪽을 보면 만든 사람이 보여.|이 층의 탈출문을 잠그도록 고용됐었어. 의뢰인은 길드 간부였지.|증거를 보관하자|열쇠에 새겨진 번호를 베껴 둘게.|탈출법을 남기자|세 번째 핀만 누르면 돼. 벽에 표시할게.|번호가 같은 열쇠를 하나 더 봤어.|누군가 표시를 따라 문을 열었어.
+암살자|달빛 아래 장갑|오른손 장갑은 벗지 않아. 손이 시려서가 아니야.|손등에 옛 조직의 서약이 있어. 떠날 때마다 새 동료를 감시하라고 했어.|감시 기록을 보여 줘|마지막 장은 비어 있어. 그날부터 쓰지 않았거든.|조직과 작별할 말을 쓰자|마지막 보고는 내 사직서가 되겠네.|빈 장에 우리 식사 당번을 적었어.|처음으로 편지에 본명을 썼어.
+암살자|종이학 백 마리|종이를 조금만 떼어 줄래? 한 마리만 더 접으면 돼.|떠나보낸 동료마다 학을 접었어. 마지막 한 마리는 내 몫으로 남겨 뒀지.|오늘은 배를 접자|그럼 네 것까지 두 척이야. 같이 띄우자.|살아 있는 사람 몫도 접자|네 학은 날개를 좀 크게 접어 줄게.|저 물길이 지상까지 이어지면 좋겠다.|이번 학은 새 동료에게 직접 건넬 거야.
+힐러|꺼진 등불|내 기도 끝에 왜 아무 말도 안 하는지 궁금해?|몇 년째 신의 목소리가 들리지 않아. 그래도 상처는 여전히 아물어.|네 손을 믿어|손이 따뜻하다는 말을 처음 믿고 싶어졌어.|침묵도 같이 들어 보자|이렇게 가만히 있으니 네 숨소리가 들리네.|오늘은 주문보다 손을 먼저 내밀었어.|기도 끝에 잠깐 네 숨을 기다렸어.
+힐러|두 개의 처방전|같은 약초인데 향이 다르네. 기록해 둬야지.|스승의 처방을 몰래 고쳐 환자를 살렸어. 그런데 공은 전부 스승에게 돌아갔지.|네 이름으로 기록하자|잉크가 번져도 지우지 않을 거야.|다른 치료사에게 가르치자|첫 수업은 약초 냄새 구별하기야.|내 서명이 들어간 처방전이야.|오늘은 네가 향을 맞혀 볼래?
+힐러|하얀 리본|붕대에 리본을 묶는 건 오래된 버릇이야.|어릴 때 나를 살린 치료사가 그랬어. 난 얼굴도 모르면서 그 사람을 찾고 있어.|길드에 리본을 보여 주자|매듭 모양을 알아보는 사람이 있을 거야.|네가 먼저 그 전통을 잇자|다음 환자에게 묶는 법도 알려 줄게.|이 매듭을 쓰는 병원이 세 곳이래.|리본을 묶는 손이 하나 더 늘었어.
+힐러|마지막 침상|잠들기 전에 늘 빈자리를 확인해.|병상 하나를 남겨 두라는 명령 때문에 문밖의 사람을 돌려보냈어. 그 자리는 밤새 비어 있었어.|새로운 원칙을 정하자|다음엔 가장 위급한 사람부터 받을 거야.|그 사람에게 편지를 쓰자|주소는 몰라. 그래도 첫 문장은 정했어.|오늘은 모두가 누울 자리를 마련했어.|첫 문장은 그날 많이 추우셨죠, 였어.
+마법사|거꾸로 흐르는 잉크|이 잉크는 던전 안에서만 위로 올라가.|내가 쓴 연구 일지에 내일 날짜로 경고가 적혀 있어. 필체는 내 거야.|답장을 써 보자|오늘은 무사하다고 적을게. 그쪽도 읽을까?|빈 페이지를 봉인하자|내일을 내가 직접 확인하고 싶었어.|답장 아래에 작은 동그라미가 생겼어.|봉인이 아직 멀쩡해. 오늘은 우리가 먼저야.
+마법사|일곱 번째 제자|마법학교 사진에 빈 의자가 보이지?|내 논문에서 공동 연구자의 이름을 지웠어. 그 사람은 학교에서 쫓겨났지.|정정문을 쓰자|이번엔 그 이름을 맨 앞에 적을게.|직접 사과하자|무슨 말을 듣든 중간에 끊지 않을게.|정정문에 내 잘못도 남겼어.|만나기 전에 변명부터 지우고 있어.
+마법사|별을 가둔 병|이 병은 흔들지 마. 안에서 밤이 깨져.|던전 천장에 뜬 별 하나를 가져왔어. 그 뒤로 같은 자리에서 길을 잃는 사람이 늘었지.|별을 돌려보내자|마개를 여니 천장으로 날아갔어. 보여?|길잡이로 쓴 뒤 놓아주자|마지막 길 잃은 사람을 찾으면 약속을 지킬게.|어제는 그 별 아래서 길을 찾았어.|이제 병이 빛날 때마다 주변을 살펴봐.
+마법사|첫 주문의 값|내 주문에 자꾸 낯선 목소리가 섞여.|마법을 배울 때 기억 하나를 내줬어. 어머니의 목소리였다는 걸 이제야 알았어.|남은 기억을 적어 두자|새벽에 물 끓이는 소리부터 기억나.|새로운 기억을 만들자|그럼 오늘 네가 한 말을 주문에 넣어도 될까?|적다 보니 부엌 창문의 색도 떠올랐어.|방금 주문에서 네 웃음소리가 들렸어.`.split('\n').map(row=>row.split('|'))
+
+function personal30(x,m){
+ if(m.personal30)return m.personal30
+ const pool=tales30.filter(t=>t[0]===m.job)
+ if(!pool.length)return null
+ const seen=new Set([...(x.party||[]),...(x.left||[])].map(v=>v.personal30?.title))
+ const fresh=pool.filter(t=>!seen.has(t[1])),choices=fresh.length?fresh:pool
+ const seed=[...m.name+m.trait].reduce((n,c)=>(31*n+c.codePointAt(0))>>>0,m.uid||1)
+ return m.personal30={title:choices[seed%choices.length][1],stage:0,at:0}
+}
+function readyTale30(m,s){
+ return s.stage===0||s.stage===1&&m.trust>=60&&(s.wins||0)>=s.at+2||s.stage===2&&(s.wins||0)>=s.at+1
+}
+function sceneTale30(m,done){
+ const s=personal30(p,m),t=tales30.find(a=>a[1]===s?.title)
+ if(!t||!p.party.includes(m)||m.faint30||battle)return done()
+ const say=(text,options)=>speech26(m,null,t[1],text,options)
+ if(!readyTale30(m,s)){
+  const need=s.stage===1?2:1
+  return say(s.stage===1?t[2]:t[s.choice?7:5],[['돌아가기 · '+(s.stage===1&&m.trust<60?'신뢰 60 필요 ':'')+'함께 '+Math.max(0,s.at+need-(s.wins||0))+'승 더',done]])
+ }
+ if(!s.stage){
+  s.stage=1;s.at=s.wins||0;record26(p,m.name+' · '+t[1]+' 첫 대화',m);storeRun()
+  return say(t[2],[['천천히 이야기해 줘',done]])
+ }
+ if(s.stage===1){
+  const decide=choice=>{
+   if(s.stage!==1)return done()
+   s.choice=choice;s.stage=2;s.at=s.wins||0
+   mood(m,choice?1:3,choice?5:2)
+   record26(p,m.name+' · '+t[1]+' — '+t[choice?6:4],m)
+   say(t[choice?7:5],[['계속',done]])
+  }
+  return say(t[3],[[t[4],()=>decide(0)],[t[6],()=>decide(1)],['나중에 답한다',done]])
+ }
+ if(s.stage===2){
+  s.stage=3;record26(p,m.name+' · '+t[1]+' 마무리',m)
+  soothe30(p,m,'마음을 털어놓음');storeRun()
+ }
+ say(t[s.choice?9:8],[['대화 다시 읽기',()=>modal(t[1],[t[2],t[3],'나 · '+t[s.choice?6:4],t[s.choice?7:5],t[s.choice?9:8]].join('\n\n'),[['뒤로',done]])],['돌아가기',done]])
+}
+function whisper30(x,kind,text,points){
+ const c=company26(x),list=c.rumors??=[],time=x.minutes||0
+ if(list.some(a=>a.kind===kind&&time-a.time<1440))return
+ list.unshift({kind,text,points,time,where:x.floor});list.length=Math.min(list.length,16)
+ record26(x,'목격담 · '+text)
+}
+function range30(x,a){
+ const age=(x.minutes||0)-a.time
+ return age>=7200?3:age>=1440?2:age>=180?1:0
+}
+function reputation30(x){
+ const sum=(company26(x).rumors||[]).reduce((v,a)=>v+([0,.5,1,0][range30(x,a)]*a.points),0)
+ return clamp(Math.trunc(sum),-8,8)
+}
+function rumorsPanel30(done){
+ const list=(company26(p).rumors||[]).filter(a=>range30(p,a)<3)
+ const rows=list.map(a=>a.where+'층 · '+['목격자','여관','모험가 길드'][range30(p,a)]+'\n'+a.text)
+ const source=p.party.find(m=>echo30(m,1)&&!m.faint30)
+ if(source&&list.some(a=>range30(p,a)>0))rows.unshift(source.name+' · '+echo30(source,1))
+ modal('길드에 도는 소문','영입 확률 보정 '+reputation30(p)+'%p · 여관 3시간 / 길드 하루 / 5일 뒤 소멸\n\n'+(rows.join('\n\n')||'아직 전해진 소식이 없습니다.'),[['돌아가기',done]])
+}
+function foeMemory30(b){
+ return (b.units||[b.enemy]).filter(Boolean).map(u=>u.race||u.name||u.kind).filter(Boolean)
+}
+function fright30(x,m,b,cause){
+ const enemy=foeMemory30(b)[0]
+ if(!enemy||!m.hp||m.faint30||x.sleepers?.includes(m.name))return
+ const old=m.fear30
+ if(old?.enemy===enemy&&old.level===3)return
+ const level=old?.enemy===enemy?old.level+1:1
+ m.fear30={enemy,level,cause}
+ record26(x,m.name+' · '+cause+' 이후 '+enemy+' 공포 '+level+'/3',m)
+}
+function penalty30(b,m,announce=true){
+ const fear=m.fear30
+ if(!fear||!foeMemory30(b).includes(fear.enemy))return 1
+ if(announce&&b.round===1)b.log(m.name+' · '+fear.enemy+' 공포 · 공격·치유 −'+fear.level*5+'%')
+ return 1-.05*fear.level
+}
+function soothe30(x,m,cause){
+ const f=m.fear30
+ if(!f)return
+ if(!--f.level)delete m.fear30
+ record26(x,m.name+' · '+cause+' · '+f.enemy+' 공포 '+(f.level?f.level+'/3':'해소'),m)
+}
+function aftermath30(b){
+ const x=b.p
+ for(const m of x.party){
+  if(!fit30(x,m))continue
+  if(!b.travel&&!b.night){
+   const s=personal30(x,m)
+   if(s)s.wins=(s.wins||0)+1
+  }
+  const injured=b.startHP30?.[m.uid]>m.hp&&m.hp<=.25*m.maxHp
+  if(injured&&!b.loss)fright30(x,m,b,'위중한 부상')
+  else if(!b.loss&&m.fear30&&foeMemory30(b).includes(m.fear30.enemy))soothe30(x,m,'같은 적에게 승리')
+ }
+}
+function fearsPanel30(m,done){
+ const f=m.fear30
+ if(!f)return done()
+ const msg=echo30(m,0)||['또 마주치면 잠깐 멈칫할 것 같아.','눈을 감아도 그때 소리가 들려. 다음엔 곁에 있어 줄래?','네 신호에 맞춰 움직이고 싶어. 지금은 혼자 앞장서기 어려워.'][f.level-1]
+ speech26(m,null,f.enemy+' · 공포 '+f.level+'/3',msg+'\n\n계기 · '+f.cause+'\n같은 적이 있는 전투에서 공격·치유 −'+f.level*5+'%\n안정적인 승리, 여관 숙박, 위로로 완화됩니다.',[
+ ['곁에서 이야기 듣기 · 20분',()=>{m.supportFloor30=p.floor;tick17(p,20);soothe30(p,m,'동료의 위로');done()},m.supportFloor30===p.floor||!!battle],['돌아가기',done]])
+}
+function storiesPanel30(done){
+ const back=()=>storiesPanel30(done),opts=[]
+ for(const m of p.party){
+  const s=personal30(p,m)
+  if(s){
+   const hint=readyTale30(m,s)?['처음 듣기','비밀','후일담','다시 읽기'][s.stage]:[s.stage===1&&m.trust<60?'신뢰 60':'',Math.max(0,s.at+(s.stage===1?2:1)-(s.wins||0))+'승 더'].filter(Boolean).join(' · ')
+   opts.push([m.name+' · '+s.title+' / '+hint,()=>sceneTale30(m,back),!!battle||m.faint30])
+  }
+  if(m.fear30)opts.push([m.name+' · '+m.fear30.enemy+' 공포 '+m.fear30.level+'/3',()=>fearsPanel30(m,back),m.faint30||!!battle])
+ }
+ modal('동료의 이야기','첫 대화 뒤 신뢰 60과 2승이 필요해요. 선택 후 한 번 더 승리하면 후일담을 들을 수 있어요.',[...opts,['소문과 평판',()=>rumorsPanel30(back)],['돌아가기',done]])
+}
+
+// 비밀을 털어놓은 뒤에만 해당 과거와 현재 사건을 연결한다.
+const echoes30={
+'문 안쪽의 손자국':['아까도 문 너머에서 세 번 두드리는 소리가 났어. 나만 들은 거야?','사람들이 몇 명이나 돌아왔냐고 묻더라. 난 그 질문이 제일 중요해.'],
+'빌린 문장':['이 방패 뒤에 숨고 싶은 건 오히려 나였어.','이상하지. 이젠 그 사자 문장보다 우리 파티 이름을 먼저 알아봐.'],
+'세 번째 종':['한쪽을 구하면 다른 쪽을 잃을까 봐 손이 안 움직였어.','여관에서 들은 얘기에는 물에 잠긴 집처럼 빠진 부분이 있더라.'],
+'작은 장화':['잠깐만. 장화 끈을 다시 매는 동안 옆에 있어 줘.','딸에게도 우리 소식이 닿을까? 내 입으로 먼저 말하고 싶은데.'],
+'무딘 칼끝':['칼을 맞댈 때 금이 가는 소리가 자꾸 생각나.','동생도 누군가에게 내 이야기를 듣겠지.'],
+'붉은 모래':['또 관중들이 소리를 지르는 것 같았어.','사람들이 결말만 보고 그 앞의 일은 지어내는구나. 투기장에서도 그랬어.'],
+'절반의 악보':['박자를 놓쳤어. 첫걸음부터 다시 세어 줄래?','소문에 장단을 붙이면 노래 한 곡이 나오겠어.'],
+'빈 칼집':['자꾸 없는 칼에 손이 가. 스승이라면 어떻게 했을까?','스승은 떠도는 이야기보다 내 옆 사람의 말을 들으라고 하셨어.'],
+'깃 없는 화살':['언니도 여기서 이렇게 겁이 났을까?','소문이 흰 깃보다 빠르구나. 언니가 들을지도 몰라.'],
+'유리 눈':['안 보이는 쪽에서 또 다가오는 것 같아.','길드에선 내가 백 발을 다 맞혔다던데, 정작 네 신호 얘기는 빠졌더라.'],
+'검은 우편낭':['그날처럼 가방 끈을 놓을 수가 없어.','말로 세 번 건너가면 편지보다 틀린 게 많아져.'],
+'바람 없는 숲':['잠깐 나뭇잎 소리를 흉내 내 줘. 고향에 있는 것처럼.','소문에도 씨앗이 있겠지. 처음 말한 사람이 누굴까?'],
+'지워진 이름':['친구 이름으로 불러 줘. 이럴 때는 그게 힘이 돼.','그 이름을 사람들이 기억해 주는 건 좋지만 조금 무섭기도 해.'],
+'잠긴 출구':['문이 열려 있는지 한 번 더 봐야 마음이 놓일 것 같아.','길드 간부들이 들었을까? 요즘은 누가 듣는지도 살피게 돼.'],
+'달빛 아래 장갑':['장갑을 낀 손이 벌벌 떨렸어. 넌 눈치챘어?','옛 조직은 이런 소문을 모아서 보고서를 만들었어.'],
+'종이학 백 마리':['학을 또 접어야 하는 줄 알았어. 다들 괜찮지?','소식이 멀리 가네. 종이학에 실어 보낼 필요도 없이.'],
+'꺼진 등불':['오늘은 기도하는 동안에도 손이 떨렸어.','기적이라는 말 한마디에 다들 얼마나 애썼는지가 가려져.'],
+'두 개의 처방전':['약초 이름이 하나도 생각나지 않았어. 이런 적은 처음이야.','처방전에 이름 하나 빠지는 게 얼마나 쉬운지 또 봤어.'],
+'하얀 리본':['매듭이 자꾸 풀려. 한쪽을 잡아 줄 수 있어?','그 치료사도 우리 소식을 들었으면 좋겠어.'],
+'마지막 침상':['이번에도 누굴 먼저 살려야 할지 골라야 하는 줄 알았어.','여관에서 들은 사람 수와 내가 치료한 사람 수가 달라.'],
+'거꾸로 흐르는 잉크':['내일의 경고가 이 순간을 말한 걸까?','아직 일지에 쓰지도 않았는데 사람들이 벌써 알아.'],
+'일곱 번째 제자':['겁에 질린 내 얼굴을 그 사람이 봤다면 뭐라고 했을까?','다들 우리 이름을 제대로 기억해 줬으면 좋겠어. 한 명도 빠짐없이.'],
+'별을 가둔 병':['어두워질 때마다 내가 앗아간 빛이 생각나.','이 소문을 듣고 길을 나서는 사람도 있겠지. 길을 잘 밝혀 둬야겠어.'],
+'첫 주문의 값':['내 목소리가 낯설게 들려. 내 이름 한 번만 불러 줘.','몇 번이나 전해진 말인데도 네 목소리가 들리는 것 같아.']
+}
+function echo30(m,i){
+ const s=m.personal30
+ return s?.stage>=2?echoes30[s.title]?.[i]||'':''
+}
+function reactRumor30(m,done){
+ const a=company26(p).rumors?.find(e=>[1,2].includes(range30(p,e))&&!e.heard?.includes(m.uid))
+ const line=echo30(m,1)
+ if(!line||!a)return false
+ ;(a.heard??=[]).push(m.uid)
+ speech26(m,null,'길에서 들은 소문',a.text+'\n\n“'+line+'”',[['이야기를 들어준다',done]])
+ return true
 }
