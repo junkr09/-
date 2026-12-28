@@ -3,7 +3,7 @@ function clock17(x){
  const t=x.minutes??480
  return (1+Math.floor(t/1440))+'일차 '+String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
 }
-function tick17(x,n){x.minutes=(x.minutes??480)+n;for(const k of Object.keys(x.frontier?.groups||{}))group25(x,k)}
+function tick17(x,n){x.minutes=(x.minutes??480)+n;for(const k of Object.keys(x.frontier?.groups||{}))group25(x,k);simulate30(x)}
 function night17(x){let h=Math.floor((x.minutes??480)/60)%24;return h>=20||h<6}
 function history17(x,m,reason){
  record26(x,m.name+" · "+reason,m);

@@ -67,7 +67,7 @@ function train25(b,s){
 function power25(x,s){
  if(s.id==='staff')return 1
  const job=current21(x)
- return 1+[0,.03,.06,.12][mastery25(x,s)]+(x.frontier?.study||0)*.02+(job&&job.element===elementOf(x,s)?.02*job.stage:0)
+ return 1+[0,.03,.06,.12][mastery25(x,s)]+(x.frontier?.study||0)*.02+(job&&job.element===elementOf(x,s)?.02*job.stage:0)+(x.world30?.research?.[s.id]||0)*.05
 }
 function progress25(b){
  const x=b.p,w=world25(x),units=b.units||[],boss=units.some(u=>u.phase)

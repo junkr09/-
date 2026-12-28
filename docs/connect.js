@@ -12,7 +12,7 @@ d.innerHTML=`<style>#tools{flex-wrap:wrap;gap:4px}#net{color:#eee9fa;background:
 <input id="nmail" type="email" placeholder="이메일" autocomplete="email"><input id="npw" type="password" placeholder="비밀번호 8자 이상" autocomplete="current-password">
 <button id="nlogin">로그인</button> <button id="njoin">회원가입</button></section>
 <section hidden id="naccount"><h3>클라우드 · 수동 동기화</h3>이 기기의 자동 저장과 별개야. 공용 기기에서는 로그아웃해도 로컬 기록이 남아.<br>
-<button id="nup">현재 모험 저장</button> <button id="ndown">불러오기</button> <button id="nout">로그아웃</button>
+<label><input type="checkbox" style="width:auto" id="nworld"> 전설서와 세계 기록도 함께 저장</label><br><button id="nup">현재 모험 저장</button> <button id="ndown">불러오기</button> <button id="nout">로그아웃</button>
 <h3>친구 랭킹 · 자율 등록</h3>닉네임과 도달 층이 다른 회원에게 공개돼.
 <input maxlength="12" id="nnick" placeholder="닉네임"><button id="npost">기록 등록</button> <button id="nlist">상위 20명</button> <button id="ndel">내 기록 삭제</button><ol id="nranks"></ol></section><output id="nstatus"></output>`
 document.body.append(d)
@@ -74,6 +74,10 @@ const slot=()=>db.from('mage_saves')
 bind('up',async()=>{
  let payload=local(),old=await run(slot().select('revision,stamp').maybeSingle())
  if(old&&!confirm(new Date(old.stamp).toLocaleString()+' 서버 기록을 현재 모험으로 교체할까?'))return tell('취소됨')
+ if(el('world').checked){
+  const save=JSON.parse(payload);save.archive30=readWorld30();payload=JSON.stringify(save)
+  if(new Blob([payload]).size>2000000)stop('세계 기록 포함 시 서버 용량을 넘습니다. 체크를 해제하고 현재 모험만 저장하세요.')
+ }
  let row={payload,revision:crypto.randomUUID(),stamp:new Date().toISOString()}
  await run((old?slot().update(row).eq('revision',old.revision):slot().insert(row)).select('revision').single())
  tell('서버 저장 완료')
@@ -84,7 +88,9 @@ bind('down',async()=>{
  if(!a)stop('서버에 저장된 모험이 없어.')
  let hero=parse(a.payload)
  if(!confirm(new Date(a.stamp).toLocaleString()+' · '+hero.floor+'층 Lv.'+hero.level+' 기록으로 이 기기의 모험을 교체할까?'))return tell('취소됨')
- localStorage.setItem(slotKey,a.payload);suspended=true;location.reload()
+ const save=JSON.parse(a.payload),remote=save.archive30;delete save.archive30
+ if(remote&&confirm('전설서와 세계 기록도 병합할까요? 기존 마을의 주택과 묘비를 우선합니다.'))writeWorld30(mergeWorld30(readWorld30(),remote))
+ localStorage.setItem(slotKey,JSON.stringify(save));suspended=true;location.reload()
 })
 async function list(){
  let rows=await run(db.rpc('mage_top'))

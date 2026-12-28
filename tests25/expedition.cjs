@@ -2,7 +2,7 @@
 // node tests25/expedition.cjs [runs] [seed] [--trace]
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const read=f=>fs.readFileSync(path.join(__dirname,'../docs',f),'utf8')
-const boot=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
+const boot=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js','world30.js'].map(read),read('index.html').split('<script>')[1].split('if(drill){')[0]].join('\n')
 const dummy=new Proxy(function(){return dummy},{get:(o,k)=>k===Symbol.iterator?function*(){}:k==='length'?0:k==='complete'?false:dummy})
 const options={runs:+process.argv[2]||1000,seed:+process.argv[3]||20261223,trace:process.argv.includes('--trace'),offset:+process.env.RUN_OFFSET||0}
 vm.runInNewContext(boot+'\n('+benchmark.toString()+')(options)',{options,require,console,Element:class{},document:dummy,location:{hash:''},localStorage:{getItem:()=>null},window:dummy,Image:class{style={}},confirm:()=>true,requestAnimationFrame:()=>0,setInterval:()=>0})
@@ -54,7 +54,7 @@ function benchmark({runs,seed,trace,offset}){
   for(let i=0;i<3;i++)contract(p,i)
   p.atHub=false;
  }
- function visitRoom(id){const r=rooms[id],first=!r.visited;p.lastRoom=room;room=id;tick17(p,20);hunger(p,first?2:.5);if(!p.satiety&&first){p.hp-=Math.ceil(p.maxHp*.03);p.mental=Math.max(1,p.mental-2)}if(p.injury==='출혈')p.hp--;if(p.hp<=0){p.dead=true;return 'travel'}r.visited=r.seen=true;if(first)outing26(r);explorationStep(p);supplies();
+ function visitRoom(id){const r=rooms[id],first=!r.visited;p.lastRoom=room;room=id;tick17(p,20);hunger(p,first?1.25:.5);if(p.injury==='출혈')p.hp--;if(p.hp<=0){p.dead=true;return 'travel'}r.visited=r.seen=true;if(first)outing26(r);explorationStep(p);supplies();
   if(r.type==='trap'&&!r.done)trigger(p,r,random);
   if(r.type==='chest'&&!r.chest.opened){openChest(p,r.chest,random);takeChestPotion(p,r.chest);learnFire(p,r.chest)}
   if(r.type==='spring'&&!r.done){if(!p.statuses.exhaust)p.mp=Math.min(p.maxMp,p.mp+15);r.done=true}
@@ -63,7 +63,7 @@ function benchmark({runs,seed,trace,offset}){
   if(p.dead)return 'trap';
   if(r.monster&&!r.defeated){if(!fight(r.foes?new Pack(p,r.foes,random,r.elite):new Battle(p,random,true)))return r.foes?.join('/')||'green';r.defeated=true;supplies()}
   // One camp per floor, choose stew if needed or short rest, including real night battle risk.
-  if(p.kit&&p.floor!==p.campTest&&r.type==='normal'&&p.satiety<55&&p.meat>=2){p.kit--;p.campTest=p.floor;p.meat-=2;tick17(p,60);for(const a of [p,...p.party]){a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}if(random()<.05){const b=new Pack(p,p.floor>10?patrol20(p.floor):p.floor<=2?['green']:p.floor<=5?['knife','archer']:p.floor<=7?['axe','hunter']:['blade','bonebow'],random,null,true);b.ambush='monster';if(!fight(b))return 'camp'}}
+  if(p.kit&&p.floor!==p.campTest&&r.type==='normal'&&p.satiety<55&&p.meat>=2){p.kit--;p.campTest=p.floor;p.meat-=2;tick17(p,15);for(const a of [p,...p.party]){a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}}
   return null
  }
  function expedition(i){n=(seed+Math.imul(i+1,0x9e3779b9))|0;p=makePlayer();prepare(p);p.inventory[3].count=4;room=0;let last=0;

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const read=f=>fs.readFileSync(path.join(__dirname,'../docs',f),'utf8')
 const dummy=new Proxy(function(){return dummy},{get:(o,k)=>k===Symbol.iterator?function*(){}:k==='length'?0:k==='complete'?false:dummy})
-const html=read('index.html'),code=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js'].map(read),html.split('<script>')[1].split('if(drill){')[0]].join('\n')
+const html=read('index.html'),code=[...['chapter18.js','company.js','frontier.js','expedition.js','arcana28.js','impact28.js','world30.js'].map(read),html.split('<script>')[1].split('if(drill){')[0]].join('\n')
 vm.runInNewContext(code+'\n('+checks.toString()+')()', {assert,console,Element:class{},document:dummy,location:{hash:''},localStorage:{getItem:()=>null},window:dummy,Image:class{style={}},confirm:()=>true,requestAnimationFrame:()=>0,setInterval:()=>0})
 function checks(){
  Math.random=()=>.5;
