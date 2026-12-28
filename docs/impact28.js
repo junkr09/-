@@ -26,6 +26,32 @@ async function effect28(stage,source,targets,element,phase,opts={}){
  function frame(now){if(ended)return;start??=now;const t=Math.min(1,(now-start)/ms);ctx.clearRect(0,0,320,180);ctx.fillStyle=ink;ctx.strokeStyle=ink;
  if(phase==='charge'){ring(sx,sy+12,12+10*t,t*4);ring(sx,sy,6+14*t,-t*3)}
  for(const [tx,ty] of points){const x=phase==='charge'?sx:phase==='shot'?sx+(tx-sx)*t:tx,y=phase==='charge'?sy:phase==='shot'?sy+(ty-sy)*t- (opts.melee?0:8*Math.sin(t*Math.PI)):ty;
+ if(phase==='shot'&&!opts.melee&&['땅','자연','얼음','전기','불','독'].includes(element)){
+  const h=Math.sin(t*Math.PI*.65),floor=ty+14
+  ring(tx,floor,18*h,t*3)
+  if(element==='전기'){
+   for(let j=0;j<30*t;j++)pixel(tx+Math.round(4*Math.sin(j*1.7)),ty-60+j*2,5,4)
+  }else if(element==='자연'){
+   for(const side of [-1,1])for(let j=0;j<32*h;j++){
+    const x=tx+side*(9+5*Math.cos(j*.35))
+    pixel(x,floor-j,3,3);if(j%7===0)pixel(x+side*3,floor-j-1,5,2)
+   }
+  }else if(element==='독'){
+   for(let j=0;j<count;j++)pixel(tx+Math.sin(j*5+t)*17,floor-(j*7+28*t)%30,3,3)
+  }else{
+   for(let i=-2;i<=2;i++){
+    const size=h*(36-7*Math.abs(i))*(element==='불'?1+.2*Math.sin(i+t*20):1)
+    for(let j=0;j<size;j+=2){
+     const w=1+Math.floor((1-j/size)*4)
+     ctx.fillStyle=ink;pixel(tx+i*7-w,floor-j,w*2)
+     ctx.fillStyle=element==='땅'?'#805542':element==='불'?'#ffda70':'#e0fbff'
+     pixel(tx+i*7-w,floor-j,2,2)
+    }
+   }
+   ctx.fillStyle=ink
+  }
+  continue
+ }
  if(phase==='shot'){if(opts.melee){ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tx-13,ty+11);ctx.lineTo(tx+13,ty-11);ctx.stroke()}else{ctx.globalAlpha=.35;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-(tx-sx)*.17,y-(ty-sy)*.17);ctx.lineTo(x,y);ctx.stroke();ctx.globalAlpha=1;pixel(x-3,y-3,7);ctx.fillStyle='#fff5df';pixel(x-1,y-1,3);ctx.fillStyle=ink}}
  if(phase==='impact'){ctx.globalAlpha=1-t;ring(x,y,5+t*(opts.crit?31:22),t*3);if(mode===4){ctx.beginPath();ctx.moveTo(x-11,y-15);ctx.lineTo(x+13,y+12);ctx.stroke()}}
  for(let i=0;i<count;i++){const a=i*2.399+t*(mode+1),d=phase==='impact'?t*(12+i%9*2):phase==='charge'?(1-t)*18+4:7+i%5;ctx.globalAlpha=phase==='impact'?1-t:.7;ctx.fillStyle=i%4?ink:'#fff7d0';const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*(mode===2?.6:1);if(index===4){ctx.fillRect(px,py,1,4)}else if(index===6){pixel(px,py,2);pixel(px-2,py+1,1);pixel(px+3,py+1,1)}else if(index===0){ctx.fillRect(px,py-i%4,2,3+i%3)}else if(index===13){ctx.strokeRect(px,py,2+i%3,2+i%3)}else if(index===1)pixel(px,py,2,4);else if(index===2)pixel(px,py,4,4);else if(index===3)pixel(px,py,6,1);else if(index===5)ctx.strokeRect(px,py,3,3);else if(index===7)pixel(px,py,3,2);else if(index===8){pixel(px-2,py,5,1);pixel(px,py-2,1,5)}else if(index===9)pixel(px,py,1,5);else if(index===10)pixel(px,py,2,5);else if(index===11)ctx.strokeRect(px,py,5,2);else if(index===12)pixel(px,py,5,2);else pixel(px,py,i%3+1)}
