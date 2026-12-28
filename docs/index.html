@@ -271,7 +271,7 @@ html.gameFull #tools{flex-wrap:wrap}
 #story16 summary,#story16 button{min-height:44px;cursor:pointer}
 .friend[data-lane]::after{content:attr(data-lane);position:absolute;bottom:0;right:0;color:#fff2c3;background:#151022e6;border-radius:3px;padding:1px 3px;font-size:clamp(9px,1.1vw,12px)}
 #fullToggle{min-height:44px;touch-action:manipulation}
-</style></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=303"></script><script src="world30.js?v=squad301"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
+</style></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=303"></script><script src="world30.js?v=favor302"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
 if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};
 const CFG={bookRate:.35,ambushRate:.15,ambushBoost:1.25,roomsMin:8,roomsMax:15,slimeChance:.6,mimicChance:.05,potionChance:.7,critChance:.1,critMultiplier:1.5,exhaustTurns:3,overworkTurns:2,exhaustRecovery:.2,overworkRecovery:30,regenSteps:10,regenRate:.02};
 const ITEMS={bread:{id:"bread",name:"탐험 식량",heal:"satiety",amount:40},wand:{id:'wand',name:'나뭇가지 지팡이'},hp:{id:'hp',name:'하급 회복 포션',heal:'hp',amount:30},mp:{id:'mp',name:'하급 마나 회복 포션',heal:'mp',amount:15}};
@@ -2192,7 +2192,7 @@ function shopping(){
 }
 function ledger(){
  const opts=[];
- for(const m of p.party)if(m.request&&!m.debt)opts.push([m.name+'의 요청 · 10G 빌려주기',()=>{p.gold-=10;m.wallet+=10;m.debt={id:0,n:10};m.request=false;mood(m,4,3);if(m.broken){m.wallet-=10;m.broken=false;m.bonus=p.town.tier*3}else if(m.injury){m.wallet-=4;m.injury=null}else{m.wallet-=2;m.satiety=Math.min(100,m.satiety+40)}ledger()},p.gold<10],[m.name+'의 요청 거절',()=>{m.request=false;mood(m,-1,0);ledger()}]);
+ for(const m of p.party)if(m.request&&!m.debt)opts.push([m.name+'의 요청 · 10G 빌려주기',()=>{p.gold-=10;m.wallet+=10;m.debt={id:0,n:10};m.request=false;favorEvent30(m,'received','10G 대여');mood(m,4,3);if(m.broken){m.wallet-=10;m.broken=false;m.bonus=p.town.tier*3}else if(m.injury){m.wallet-=4;m.injury=null}else{m.wallet-=2;m.satiety=Math.min(100,m.satiety+40)}ledger()},p.gold<10],[m.name+(p.gold<10?' · 골드 부족 설명':'의 요청 거절'),()=>{m.request=false;favorEvent30(m,p.gold<10?'short':'declined','10G 대여');if(p.gold>=10)mood(m,-3,-1);ledger()}]);
  opts.push(['닫기',()=>town()]);
  modal('동료 지갑',p.party.map(m=>m.name+'　'+m.wallet+'G'+(m.debt?' · 빚 '+m.debt.n+'G':'')).join('\n')+'\n\n'+(p.marketLog||'')+'\n\n최근 정산\n'+(p.receipt||'기록 없음'),opts)
 }
@@ -2251,16 +2251,16 @@ function part(m,why){
 }
 function harm(a){a.injury=pick16(wounds.filter(k=>a.injury!==k))}
 function consume(id){const i=p.inventory.findIndex(v=>v?.id===id);if(i<0)return false;if(!--p.inventory[i].count)p.inventory[i]=null;return true}
-function feed(a){if(a.faint30||a.satiety>=100||!consume('bread'))return false;a.satiety=Math.min(100,a.satiety+40);if(a!==p)mood(a,1,3,'식량을 나눠 줬다');return true}
+function feed(a){if(a.faint30||a.satiety>=100||!consume('bread'))return false;a.satiety=Math.min(100,a.satiety+40);if(a!==p){favorEvent30(a,'received','식사');mood(a,1,3,'식량을 나눠 줬다')}return true}
 function hunger(x,n){
  prepare(x);
  for(const a of [x,...x.party]){
   a.satiety=Math.max(0,roundHP(a.satiety-n*(a.gift==='생존주의자'?.75:1)*(x.party.some(z=>z.gift==='식량 관리')?.9:1)));
   if(a!==x&&!a.faint30&&a.satiety>0&&a.satiety<=30&&a.rations30>0){
-   a.rations30--;a.satiety+=40;record26(x,a.name+' · 개인 비상식량 −1 · 포만도 +40')
+   if(spendStock30(a,'rations30'))favorEvent30(a,'received','맡겨 둔 비상식량');a.satiety+=40;record26(x,a.name+' · 개인 비상식량 −1 · 포만도 +40')
   }
   if(a!==x&&!a.faint30&&a.satiety>0&&a.satiety<=25){
-   const donor=x.party.find(v=>v!==a&&v.hp>0&&!v.faint30&&v.satiety>65&&v.rations30>0&&ties30(a,v).score>=4)
+   const donor=x.party.find(v=>v!==a&&v.hp>0&&!v.faint30&&v.satiety>65&&v.rations30>(v.held30?.rations30||0)&&ties30(a,v).score>=4)
    if(donor){
     donor.rations30--;a.satiety+=40;bond(a,donor,1)
     const msg=donor.name+' → '+a.name+' · 비상식량을 나눴다'
@@ -2291,7 +2291,7 @@ function moraleWin(b){
  win26(b,boss);if(!b.night&&!b.travel)bondWin30(b);battleSchool30(b);
  for(const m of x.party){
   m.wins++;mood(m,boss?5:elite?3:1,(boss?10:elite?5:2)-(hard?5:0)-(m.hp<m.maxHp*.3?10:0));
-  if(m.promise){if(x.gold>=5){x.gold-=5;mood(m,6,8,'약속을 지켰다')}else mood(m,-12,-10,'약속을 어겼다');m.promise=false}
+  if(m.promise){if(x.gold>=5){x.gold-=5;m.wallet=(m.wallet||0)+5;favorEvent30(m,'received','보상 약속');mood(m,6,8,'약속을 지켰다')}else{favorEvent30(m,'short','보상 약속');mood(m,-2,-2,'약속한 보상을 받지 못했다')};m.promise=false}
   if(!m.fulfilled&&(achieved162(m,x,b)||(m.dream==='강적 처치'&&(boss||elite))||(m.dream==='동료 보호'&&m.helped)||(m.dream==='보물 수집'&&b.loot))){m.fulfilled=true;recall(m,m.dream+' 목표를 이뤘다');m.atk+=2;mood(m,10,10);entries.push(m.name+' 목표 달성 · 공격 +2')}
   if(m.wins===3){m.revealed=true;entries.push(m.name+' 특성 발견 · '+m.gift)}
   if(hard)recall(m,'힘겹게 살아남은 전투');
@@ -2369,9 +2369,7 @@ function chat16(rate,done,force=false){
  }
  if(a.memo.length&&chance16(40))return speech26(a,null,'지난 일',a.name+' “'+pick16([...(a.past26||[]),...a.memo])+' …그때 생각이 나네.”',[
  ['이야기를 들어준다',()=>{a.revealed=true;respond(2,4,'내 목표는 '+a.dream+'이야.')}],['길을 재촉한다',()=>respond(-2,-2,'지금은 바쁜가 보군.')]])
- speech26(a,null,a.name+'의 부탁',battle?'“엄호해 줘. 빈틈을 노려 볼게.”':'“남은 식량을 조금 나눠 줄 수 있어?”',[
- battle?['마력을 나눈다 · MP 5',()=>{p.mp-=5;credit(battle,p,'강화',5);a.boost=5;respond(3,5,'다음 공격은 맡겨 줘.')},p.mp<=5||p.statuses.exhaust]:['식량을 나눈다',()=>{consume('bread');a.satiety=Math.min(100,a.satiety+40);respond(4,6,'잊지 않을게.')},!countItem(p,'bread')],
- ['거절한다',()=>respond(-3,-3,'알겠어. 혼자 해볼게.')],['다른 방법을 함께 찾는다',()=>respond(1,1,'같이 가자.')]])
+ respondFavor30(a,respond)
 }
 function council23(){const choices=[];const lines=[];for(const m of p.party){const q=quest23(m);lines.push(m.name+' · '+q.name+' · '+goals25[m.job]+' '+q.n+'/'+q.goal+(q.done?' 완료':'')+'\n'+(m.satiety<50?'“식량이 부족해.”':m.hp<m.maxHp*.5?'“휴식이 필요해.”':m.trust<45?'“우리의 의견도 들어 줘.”':'“함께 더 깊이 내려가자.”'));if(m.satiety<50)choices.push([m.name+' 식량 지급',()=>{feed(m);storeRun();council23()},!countItem(p,'bread')]);}
  choices.push(['수첩으로',journal]);modal('원정대 회의',lines.join('\n\n')||'동료가 없습니다.',choices)}
@@ -2382,8 +2380,8 @@ function journal(){
  if(a.faint30)actions.push([name+' · 허기 기절 · 여관 숙박 필요',journal,true]);
  
  if(!a.faint30&&a.satiety<100)actions.push([name+'에게 식량 지급',()=>{feed(a);journal()},!countItem(p,'bread')]);
- if(a.injury)actions.push([name+' 응급처치 · 붕대 1',()=>{p.med--;a.injury=null;journal()},!p.med]);
- if(a!==p&&a.hp<a.maxHp)actions.push([name+' 포션 치료',()=>{consume('hp');a.hp=Math.min(a.maxHp,a.hp+30);mood(a,2,2);journal()},!countItem(p,'hp')])
+ if(a.injury)actions.push([name+' 응급처치 · 붕대 1',()=>{p.med--;a.injury=null;if(a!==p)favorEvent30(a,'received','응급처치');journal()},!p.med]);
+ if(a!==p&&a.hp<a.maxHp)actions.push([name+' 포션 치료',()=>{treatFriend30(a);journal()},!countItem(p,'hp')])
  }
  actions.unshift(['발굴 수첩',fieldJournal30],['직업 초상화',()=>gallery26()],['원정 연대기 · 명성과 대화',()=>archive26()],['전술 회의 · '+company26(p).order,()=>tactic26(),!p.party.length],['길드 기록 · 숙련 / 세트 / 업적',status25],['동료 개인 의뢰와 의견',()=>council23()]);actions.unshift(['지난 동료 기록 · '+p.past.length,archive17],['✦ 외형 도감',()=>gallery164()]);actions.unshift(['파티 지휘 · 동료 요청',()=>partyDesk30(journal),!p.party.length]);modal('원정대 수첩',people.map(a=>(a===p?'마법사':a.name+' · '+a.job+' Lv.'+a.level+'  '+a.xp+'/'+(25+10*a.level)+' EXP · '+a.trait+(a.revealed?' · '+a.gift+' / '+a.dream:''))+'\nHP '+a.hp+'/'+a.maxHp+' · 포만도 '+a.satiety+(a.injury?' · '+a.injury:'')+(a===p?'':a.trust<40?'\n“아직 널 믿지 못해.”':a.morale<60?'\n“다리가 떨려…”':a.trust>=85?'\n“끝까지 함께하겠어.”':'')).join('\n\n')+'\n\n식량 '+countItem(p,'bread')+' · 붕대 '+p.med+' · 경보기 '+p.alarm+'\n유품  '+(p.keeps.join(', ')||'없음')+'\n'+p.diary.slice(0,4).join('\n'),[...actions,['닫기',back16]])
 }
@@ -2481,8 +2479,8 @@ function camp16(){
  report16(changes.join('\n')||'식량이 부족하거나 모두 배부릅니다.',camp16)
  }],
  ['파티 지휘 · 동료 요청',()=>partyDesk30(camp16),!p.party.length],
- ['고기 스튜 · 고기 2 → 전원 포만도 +50 / HP +15',()=>{p.meat-=2;for(const a of [p,...p.party]){a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}tick17(p,15);camp16()},p.meat<2],
- ['응급처치 · 약초 2개로 일행 부상 치료',()=>{p.herbs-=2;for(const a of [p,...p.party])a.injury=null;camp16()},p.herbs<2],
+ ['고기 스튜 · 고기 2 → 전원 포만도 +50 / HP +15',()=>{p.meat-=2;for(const a of [p,...p.party]){if(a!==p&&a.satiety<=60)favorEvent30(a,'received','고기 스튜');a.satiety=Math.min(100,a.satiety+50);if(a!==p||!p.statuses.exhaust)a.hp=Math.min(a.maxHp,a.hp+15)}tick17(p,15);camp16()},p.meat<2],
+ ['응급처치 · 약초 2개로 일행 부상 치료',()=>{p.herbs-=2;for(const a of [p,...p.party]){if(a!==p&&a.injury)favorEvent30(a,'received','야영 치료');a.injury=null}camp16()},p.herbs<2],
  ...campOptions26(),
  ['짧은 휴식 · HP/MP 20% · 습격 15%',()=>rest16('short',p,15)],
  ['수면 · 불침번 선택',guards16],['야영지를 정리한다',()=>{delete p.camp;back16()}]];
