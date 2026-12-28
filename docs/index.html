@@ -262,6 +262,11 @@ header nav button{min-width:60px}header h1,.sectionTitle{color:#ffe2a2}header{bo
 .touch30 button{min-height:48px}
 #townScene label{display:flex;align-items:center;gap:12px;margin:8px auto;color:#ecd5a3}
 #townScene input{color:#fff1ca;background:#201b32;border:1px solid #94704a;border-radius:5px;padding:8px;min-width:0;flex:1;font-size:16px}
+</style><style>
+html.gameFull,html.gameFull:fullscreen{overflow:hidden!important;overscroll-behavior:none}
+html.gameFull body{position:fixed;inset:0;margin:0;overflow:auto;overscroll-behavior:contain;display:block;height:100%;box-sizing:border-box}
+html.gameFull #tools{flex-wrap:wrap}
+#fullToggle{min-height:44px;touch-action:manipulation}
 </style></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=302"></script><script src="world30.js?v=30dev2"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
 if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};
 const CFG={bookRate:.35,ambushRate:.15,ambushBoost:1.25,roomsMin:8,roomsMax:15,slimeChance:.6,mimicChance:.05,potionChance:.7,critChance:.1,critMultiplier:1.5,exhaustTurns:3,overworkTurns:2,exhaustRecovery:.2,overworkRecovery:30,regenSteps:10,regenRate:.02};
@@ -1118,7 +1123,7 @@ function town(i=-1,msg='',mode='welcome'){
  if(p.surface30&&i===8)return leaveSurface30();
  if(p.surface30&&i===4)return modal('의뢰 게시판','첫 의뢰는 5층 안식처에서 받을 수 있습니다.',[['마을로',surface30]]);
  dialogue=mode;
- if(store!==i)window.scrollTo(0,0);store=i;switchScene('town');refresh();$('where').textContent='안전지대 · '+(p.party.length+1)+'/5명';
+ if(store!==i)(full22()?document.body:window).scrollTo(0,0);store=i;switchScene('town');refresh();$('where').textContent='안전지대 · '+(p.party.length+1)+'/5명';
  const t=p.town,root=$('townScene'),tier=t.tier;
  root.replaceChildren();
  function el(tag,txt,cls='',parent=root){const e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e}
@@ -1139,7 +1144,7 @@ function town(i=-1,msg='',mode='welcome'){
  const [job,who,hello,service,tip]=villagers[i],last=p.floor===100;
  const greeting=last&&i===4?'돌아오셨군요. 의뢰 기록을 확인해 드릴게요.':last&&i===8?'여기까지 살아 돌아왔군. 마지막으로 볼일은 없나?':i===4&&quests(p).length?'이미 계약서를 쓰셨군요. 진행 상황을 확인해 드릴까요?':hello;
  const serviceName=last&&i===8?'모험 마무리':service;
- const enter=()=>{window.scrollTo(0,0);town(i,'','service')};
+ const enter=()=>{(full22()?document.body:window).scrollTo(0,0);town(i,'','service')};
  const panel=el('div','','npcPanel'+(dialogue==='service'?' smallNpc':''));
  const portrait=button('',dialogue==='service'?()=>town(i):enter,false,panel);
  portrait.className='npcPic';portrait.setAttribute('aria-label',who+(dialogue==='service'?' 대화로 돌아가기':'에게 말 걸기'));
@@ -2428,29 +2433,36 @@ function storeRun(){
  }catch{$('saveLine').textContent='저장 불가 · 브라우저 설정 확인'}
 }
 const root22=document.documentElement
-function full22(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+let scroll22=0
+function full22(){return root22.classList.contains('gameFull')}
 function sync22(){
- $('fullToggle').textContent=full22()?'전체화면 종료':'⛶ 전체화면'
- $('fullToggle').hidden=!!navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches
+ const btn=$('fullToggle')
+ btn.textContent=full22()?'전체화면 종료':'⛶ 전체화면'
+ btn.setAttribute('aria-pressed',String(full22()))
  $('fullTip').hidden=true
 }
-async function enter22(manual=false){
- if(full22()||navigator.standalone)return
- try{
-  const fn=root22.requestFullscreen||root22.webkitRequestFullscreen
-  if(!fn||document.fullscreenEnabled===false)throw Error()
-  await fn.call(root22)
- }catch{if(manual)$('fullTip').hidden=!$('fullTip').hidden}
+async function enter22(){
+ if(full22())return
+ scroll22=window.scrollY
+ root22.classList.add('gameFull')
+ document.body.scrollTop=scroll22
+ sync22()
+ try{await (root22.requestFullscreen||root22.webkitRequestFullscreen)?.call(root22)}catch{}
+}
+async function leave22(){
+ if(!full22())return
+ scroll22=document.body.scrollTop
+ root22.classList.remove('gameFull')
+ sync22()
+ window.scrollTo(0,scroll22)
+ if(document.fullscreenElement||document.webkitFullscreenElement){
+  try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}
+ }
 }
 function setup22(){
  sync22()
- for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,sync22)
- document.addEventListener('webkitfullscreenerror',()=>{$('fullTip').hidden=false})
- $('fullToggle').onclick=async()=>{
-  if(!full22())return enter22(true)
-  try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{sync22()}
- }
- $('resume').addEventListener('click',()=>enter22())
+ $('fullToggle').onclick=()=>full22()?leave22():enter22()
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))leave22()})
 }
 function boot(){
  let data;
@@ -2469,7 +2481,7 @@ function boot(){
  }
  suspended=true;$('home').classList.remove('hidden');
  $('summary').textContent=(data.p.floor||1)+'층 · Lv.'+data.p.level+' · 탐험 '+data.rooms.filter(r=>r.visited).length+'/'+data.rooms.length+' · '+data.p.gold+' G';
- $('fresh').onclick=()=>{if(!confirm('저장된 모험을 지우고 새로 시작할까요?'))return;enter22();suspended=false;$('home').classList.add('hidden');reset();enterSurface30(true)};
+ $('fresh').onclick=()=>{if(!confirm('저장된 모험을 지우고 새로 시작할까요?'))return;suspended=false;$('home').classList.add('hidden');reset();enterSurface30(true)};
  $('resume').onclick=()=>{
   suspended=false;$('home').classList.add('hidden');
   p=data.p;rooms=data.rooms;if(p.atHub==null){p.atHub=!!p.town&&rooms.length===1;if(p.atHub)p.town.tier=p.floor/5;for(let q of quests(p))if(q.origin===5&&p.floor<11)q.due=10}room=data.room;chestOpen=data.chestOpen;eventOpen=data.eventOpen;
