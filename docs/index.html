@@ -245,7 +245,12 @@ header nav button{min-width:60px}header h1,.sectionTitle{color:#ffe2a2}header{bo
 .fireArt b{position:absolute;left:46%;bottom:19%;width:8%;height:25%;z-index:2;background:linear-gradient(#ff4f18,#ffac32 60%,#fff9ac);clip-path:polygon(0 87%,9% 40%,29% 61%,55% 0,72% 60%,93% 32%,100% 90%,66% 100%,28% 100%);animation:flame16 .47s infinite alternate steps(3);transform-origin:bottom}
 @keyframes flame16{to{transform:scaleY(.78) skewX(-9deg)}}.road img{animation:walk16 .48s infinite alternate steps(3)}@keyframes walk16{to{margin-bottom:6px}}
 #exp16{display:flex;gap:5px;margin:8px 0}#exp16 button{flex:1;font-size:13px;padding:7px}
-.payrow{display:grid;grid-template-columns:44px 1fr auto;gap:4px;align-items:center;border-top:1px solid #544867;padding:7px 0}.payrow img{width:44px;image-rendering:pixelated}.payrow small{display:block;font-size:12px;color:#cec3ec}.payrow>small{grid-column:2/4}.payrow span{display:flex;align-items:center;color:#ffda89}.payrow b{min-width:42px;text-align:center}#story16 .payrow button{width:36px;padding:0;margin:0;text-align:center;font-size:20px}#story16 section strong{display:block;color:#ffd988;padding:8px 0}#story16.split{max-height:89vh;overflow:auto;top:0;bottom:0;box-sizing:border-box}html,body,#app{min-height:100vh;min-height:100dvh}#app{max-width:none;width:100%;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#home{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#tools{flex-wrap:wrap;gap:4px}#fullTip{flex-basis:100%;color:#ffdb93;line-height:1.6}#fullTip[hidden]{display:none}#fullToggle{font-size:13px} @media(min-width:800px) and (min-height:481px){#battleScene .arena{width:min(100%,108dvh);margin:auto;height:auto;aspect-ratio:16/9}}html:fullscreen,html:-webkit-full-screen{overflow:auto;background:#101422}@media(pointer:coarse){#app.fighting{padding-bottom:calc(86px + env(safe-area-inset-bottom))}#battleScene{scroll-margin-bottom:86px}}.drop canvas{object-fit:contain;max-width:100%}</style><link rel="stylesheet" href="company.css?v=260"><link rel="stylesheet" href="impact28.css?v=28"></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=28"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
+.payrow{display:grid;grid-template-columns:44px 1fr auto;gap:4px;align-items:center;border-top:1px solid #544867;padding:7px 0}.payrow img{width:44px;image-rendering:pixelated}.payrow small{display:block;font-size:12px;color:#cec3ec}.payrow>small{grid-column:2/4}.payrow span{display:flex;align-items:center;color:#ffda89}.payrow b{min-width:42px;text-align:center}#story16 .payrow button{width:36px;padding:0;margin:0;text-align:center;font-size:20px}#story16 section strong{display:block;color:#ffd988;padding:8px 0}#story16.split{max-height:89vh;overflow:auto;top:0;bottom:0;box-sizing:border-box}html,body,#app{min-height:100vh;min-height:100dvh}#app{max-width:none;width:100%;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#home{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#tools{flex-wrap:wrap;gap:4px}#fullTip{flex-basis:100%;color:#ffdb93;line-height:1.6}#fullTip[hidden]{display:none}#fullToggle{font-size:13px} @media(min-width:800px) and (min-height:481px){#battleScene .arena{width:min(100%,108dvh);margin:auto;height:auto;aspect-ratio:16/9}}html:fullscreen,html:-webkit-full-screen{overflow:auto;background:#101422}@media(pointer:coarse){#app.fighting{padding-bottom:calc(86px + env(safe-area-inset-bottom))}#battleScene{scroll-margin-bottom:86px}}.drop canvas{object-fit:contain;max-width:100%}</style><link rel="stylesheet" href="company.css?v=260"><link rel="stylesheet" href="impact28.css?v=28"><style>
+html.gameFull,html.gameFull:fullscreen{overflow:hidden!important;overscroll-behavior:none}
+html.gameFull body{position:fixed;inset:0;margin:0;overflow:auto;overscroll-behavior:contain;display:block;height:100%;box-sizing:border-box}
+html.gameFull #tools{flex-wrap:wrap}
+#fullToggle{min-height:44px;touch-action:manipulation}
+</style></head><body><div id="app"></div><script src="chapter18.js?v=28"></script><script src="company.js?v=260"></script><script src="frontier.js?v=260"></script><script src="expedition.js?v=28"></script><script src="arcana28.js?v=28"></script><script src="impact28.js?v=28"></script><script>if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){this.textContent=''};
 if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};
 const CFG={bookRate:.35,ambushRate:.15,ambushBoost:1.25,roomsMin:8,roomsMax:15,slimeChance:.6,mimicChance:.05,potionChance:.7,critChance:.1,critMultiplier:1.5,exhaustTurns:3,overworkTurns:2,exhaustRecovery:.2,overworkRecovery:30,regenSteps:10,regenRate:.02};
 const ITEMS={bread:{id:"bread",name:"탐험 식량",heal:"satiety",amount:40},wand:{id:'wand',name:'나뭇가지 지팡이'},hp:{id:'hp',name:'하급 회복 포션',heal:'hp',amount:30},mp:{id:'mp',name:'하급 마나 회복 포션',heal:'mp',amount:15}};
@@ -1098,7 +1103,7 @@ function partyInfo(){
 }
 function town(i=-1,msg='',mode='welcome'){
  dialogue=mode;
- if(store!==i)window.scrollTo(0,0);store=i;switchScene('town');refresh();$('where').textContent='안전지대 · '+(p.party.length+1)+'/5명';
+ if(store!==i)(full22()?document.body:window).scrollTo(0,0);store=i;switchScene('town');refresh();$('where').textContent='안전지대 · '+(p.party.length+1)+'/5명';
  const t=p.town,root=$('townScene'),tier=t.tier;
  root.replaceChildren();
  function el(tag,txt,cls='',parent=root){const e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e}
@@ -1117,7 +1122,7 @@ function town(i=-1,msg='',mode='welcome'){
  const [job,who,hello,service,tip]=villagers[i],last=p.floor===100;
  const greeting=last&&i===4?'돌아오셨군요. 의뢰 기록을 확인해 드릴게요.':last&&i===8?'여기까지 살아 돌아왔군. 마지막으로 볼일은 없나?':i===4&&quests(p).length?'이미 계약서를 쓰셨군요. 진행 상황을 확인해 드릴까요?':hello;
  const serviceName=last&&i===8?'모험 마무리':service;
- const enter=()=>{window.scrollTo(0,0);town(i,'','service')};
+ const enter=()=>{(full22()?document.body:window).scrollTo(0,0);town(i,'','service')};
  const panel=el('div','','npcPanel'+(dialogue==='service'?' smallNpc':''));
  const portrait=button('',dialogue==='service'?()=>town(i):enter,false,panel);
  portrait.className='npcPic';portrait.setAttribute('aria-label',who+(dialogue==='service'?' 대화로 돌아가기':'에게 말 걸기'));
@@ -2401,29 +2406,36 @@ function storeRun(){
  }catch{$('saveLine').textContent='저장 불가 · 브라우저 설정 확인'}
 }
 const root22=document.documentElement
-function full22(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+let scroll22=0
+function full22(){return root22.classList.contains('gameFull')}
 function sync22(){
- $('fullToggle').textContent=full22()?'전체화면 종료':'⛶ 전체화면'
- $('fullToggle').hidden=!!navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches
+ const btn=$('fullToggle')
+ btn.textContent=full22()?'전체화면 종료':'⛶ 전체화면'
+ btn.setAttribute('aria-pressed',String(full22()))
  $('fullTip').hidden=true
 }
-async function enter22(manual=false){
- if(full22()||navigator.standalone)return
- try{
-  const fn=root22.requestFullscreen||root22.webkitRequestFullscreen
-  if(!fn||document.fullscreenEnabled===false)throw Error()
-  await fn.call(root22)
- }catch{if(manual)$('fullTip').hidden=!$('fullTip').hidden}
+async function enter22(){
+ if(full22())return
+ scroll22=window.scrollY
+ root22.classList.add('gameFull')
+ document.body.scrollTop=scroll22
+ sync22()
+ try{await (root22.requestFullscreen||root22.webkitRequestFullscreen)?.call(root22)}catch{}
+}
+async function leave22(){
+ if(!full22())return
+ scroll22=document.body.scrollTop
+ root22.classList.remove('gameFull')
+ sync22()
+ window.scrollTo(0,scroll22)
+ if(document.fullscreenElement||document.webkitFullscreenElement){
+  try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}
+ }
 }
 function setup22(){
  sync22()
- for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,sync22)
- document.addEventListener('webkitfullscreenerror',()=>{$('fullTip').hidden=false})
- $('fullToggle').onclick=async()=>{
-  if(!full22())return enter22(true)
-  try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{sync22()}
- }
- $('resume').addEventListener('click',()=>enter22())
+ $('fullToggle').onclick=()=>full22()?leave22():enter22()
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))leave22()})
 }
 function boot(){
  let data;
@@ -2442,7 +2454,7 @@ function boot(){
  }
  suspended=true;$('home').classList.remove('hidden');
  $('summary').textContent=(data.p.floor||1)+'층 · Lv.'+data.p.level+' · 탐험 '+data.rooms.filter(r=>r.visited).length+'/'+data.rooms.length+' · '+data.p.gold+' G';
- $('fresh').onclick=()=>{if(!confirm('저장된 모험을 지우고 새로 시작할까요?'))return;enter22();suspended=false;$('home').classList.add('hidden');reset()};
+ $('fresh').onclick=()=>{if(!confirm('저장된 모험을 지우고 새로 시작할까요?'))return;suspended=false;$('home').classList.add('hidden');reset()};
  $('resume').onclick=()=>{
   suspended=false;$('home').classList.add('hidden');
   p=data.p;rooms=data.rooms;if(p.atHub==null){p.atHub=!!p.town&&rooms.length===1;if(p.atHub)p.town.tier=p.floor/5;for(let q of quests(p))if(q.origin===5&&p.floor<11)q.due=10}room=data.room;chestOpen=data.chestOpen;eventOpen=data.eventOpen;
