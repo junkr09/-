@@ -158,3 +158,49 @@ assert(relationTone(10)!==relationTone(90))
 assert(relationTone(10)!==relationTone(30))
 console.log('Map, personnel tree and reports passed')
 `).call(null,doc,{},noop,assert)
+{
+ const k=world(11);k.humans=[0];k.paused=false
+ delete k.civic
+ assert(action(k,0,'접견',0,2))
+ assert(!action(k,0,'접견',0,2))
+ for(let i=0;i<3;i++){
+ assert(action(k,0,'개혁',i,i%2))
+ assert(!action(k,0,'개혁',i,0))
+ assert(action(k,0,'협상',i,i))
+ assert(!action(k,0,'후속',i,0))
+ }
+ assert.equal(k.civic.pacts.length,0)
+ for(let i=0;i<4;i++)tick(k)
+ for(let i=0;i<3;i++){
+ assert(action(k,0,'후속',i,0))
+ assert(!action(k,0,'후속',i,0))
+ assert(!action(k,0,'개혁',i,1))
+ }
+ assert(action(k,0,'발전'))
+ assert.equal(k.civic.level[0],1)
+ let m=world(31);m.humans=[1];m.paused=false
+ assert(!action(m,0,'파견',0,0))
+ assert(!action(m,1,'파견',0,1))
+ assert(action(m,1,'파견',0,0))
+ assert(action(m,1,'파견',2,1))
+ assert(!action(m,1,'파견',1,0))
+ assert(!action(m,1,'분할',0,100))
+ m=JSON.parse(JSON.stringify(m))
+ assert(action(m,1,'전쟁',1))
+ assert(m.battle)
+ assert(!action(m,1,'편성',0))
+ assert(action(m,1,'복귀',0))
+ assert(action(m,1,'편성',0))
+ for(let i=0;i<4;i++)tick(m)
+ assert(action(m,1,'후속',2,0))
+ assert.equal(m.civic.duties.length,0)
+}
+Function('document','window','setInterval','assert',scripts[0][1]+scripts[1][1]+`
+g=world(4);for(r=0;r<=1;r++){
+ dept=11;tab=0
+ for(mode6=0;mode6<4;mode6++){focus6=-1;render();assert(!hub().includes('undefined'))}
+ mode6=0
+ for(focus6=0;focus6<(r?8:6);focus6++)assert(!hub().includes('undefined'))
+}
+console.log('Royal initiatives, army duties, recall, save and UI passed')
+`).call(null,doc,{},noop,assert)
