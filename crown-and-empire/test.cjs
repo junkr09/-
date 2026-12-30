@@ -26,18 +26,35 @@ assert(action(g,2,'승인'))
 assert(!action(g,0,'폐회'))
 assert(action(g,0,'승인'))
 assert(action(g,0,'폐회'))
-g=world(77);g.paused=false
+g=world(77,0);g.paused=false
 g.nations[1].relation=100
 action(g,3,'합병',1)
 assert(g.won)
 tick(g);assert.equal(g.day,1)
-g=world(77);g.paused=false;g.tax=35
+g=world(77);g.paused=false;g.auto[2]=false;g.tax=35
 for(let i=0;i<3600;i++)tick(g)
 assert(g.over)
 const noop=()=>{},ctx=new Proxy({},{get:()=>noop})
-const mock={value:0,getContext:()=>ctx}
-const doc={getElementById:()=>mock,createElement:()=>mock}
+const mock={style:{},value:0,getContext:()=>ctx}
+const doc={querySelectorAll:()=>[],getElementById:()=>mock,createElement:()=>mock}
 Function('document','window','setInterval',scripts[0][1]+scripts[1][1]+`
 g=world(1)
-for(r=0;r<7;r++)for(tab=0;tab<4;tab++)render()
+for(r=0;r<7;r++)for(tab=0;tab<5;tab++)render()
 `).call(null,doc,{onkeydown:null},noop)
+g=world(72,3);g.humans=[1];g.cash[1]=10000
+assert(action(g,1,'고용'));assert(action(g,1,'고용'));assert.equal(g.roster[1].length,3)
+assert(action(g,1,'모집',10));assert(action(g,1,'전쟁',1));assert(!action(g,1,'출정',2))
+assert(action(g,1,'지휘',1));assert(action(g,1,'출정',0))
+g.paused=false
+for(let i=0;i<4;i++)tick(g)
+assert.equal(g.reports.length,1)
+assert(action(g,1,'편성',1))
+assert(action(g,1,'출정',2))
+assert.deepEqual(g.battle.op.ids,[1])
+g=world(1);g.humans=[0]
+assert(action(g,0,'처리',3));assert(!action(g,0,'처리',0));assert(action(g,0,'이행'))
+assert(action(g,0,'정책',1));assert(!action(g,0,'정책',1))
+assert(action(g,0,'소환',1));assert(!action(g,0,'소환',1))
+assert(action(g,0,'작위',1))
+assert(!action(g,0,'합병',1))
+console.log('King and general checks passed')
