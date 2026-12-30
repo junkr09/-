@@ -36,7 +36,7 @@ for(let i=0;i<3600;i++)tick(g)
 assert(g.over)
 const noop=()=>{},ctx=new Proxy({},{get:()=>noop})
 const mock={style:{},value:0,getContext:()=>ctx}
-const doc={querySelectorAll:()=>[],getElementById:()=>mock,createElement:()=>mock}
+const doc={querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>mock,createElement:()=>mock}
 Function('document','window','setInterval',scripts[0][1]+scripts[1][1]+`
 g=world(1)
 for(r=0;r<7;r++){
@@ -56,13 +56,13 @@ console.log('All offices, departments, 35 maps passed')
 g=world(72,3);g.humans=[1];g.cash[1]=10000
 assert(action(g,1,'고용'));assert(action(g,1,'고용'));assert.equal(g.roster[1].length,3)
 assert(action(g,1,'모집',10));assert(action(g,1,'전쟁',1));assert(!action(g,1,'출정',2))
-assert(action(g,1,'지휘',1));assert(action(g,1,'출정',0))
+assert(action(g,1,'편성',0));assert(action(g,1,'지휘',1));assert(action(g,1,'출정',0))
 g.paused=false
 for(let i=0;i<4;i++)tick(g)
 assert.equal(g.reports.length,1)
 assert(action(g,1,'편성',1))
 assert(action(g,1,'출정',2))
-assert.deepEqual(g.battle.op.ids,[1])
+assert.deepEqual(g.battle.ops[0].ids,[1])
 g=world(1);g.humans=[0]
 assert(action(g,0,'처리',3));assert(!action(g,0,'처리',0));assert(action(g,0,'이행'))
 assert(action(g,0,'정책',1));assert(!action(g,0,'정책',1))
@@ -74,3 +74,33 @@ assert(action(g,0,'소환',1));assert(!action(g,0,'소환',1))
 assert(action(g,0,'작위',1))
 assert(!action(g,0,'합병',1))
 console.log('King and general checks passed')
+g=world(243,3);g.humans=[1];g.paused=false
+const act=(a,i,j)=>action(g,1,a,i,j)
+assert(!act('예산',375))
+assert(act('고용',2));assert.equal(g.roster[1][1].dept,2)
+assert(!act('임명',1,3));assert(act('임명',1,2))
+assert(act('분할',0,210))
+assert.equal(g.forces[0].size+g.forces[2].size,480)
+assert(act('전쟁',1))
+for(const [id,k] of [[0,0],[2,1],[1,2]]){
+ assert(act('편성',id))
+ assert(act('출정',k))
+ assert(!act('편성',id));assert(!act('분할',id,10))
+}
+assert.equal(g.battle.ops.length,3)
+g=JSON.parse(JSON.stringify(g))
+for(let day=0;day<6;day++)tick(g)
+assert.equal(g.archive.length,3);assert.equal(g.unread.length,3)
+assert.equal(g.battle.ops.length,0)
+for(const v of g.archive){
+ assert.equal(v.rows.reduce((x,y)=>x+y.lost,0),v.lost)
+ assert(v.enemyCount>=v.theirLoss)
+}
+assert(act('긴급'))
+const cash=g.cash[1],treasury=g.treasury
+assert(!act('예산',0));assert(!act('예산',-50));assert(!act('예산',350.2))
+assert(act('예산',treasury,1));assert(!g.receipts[1].ok)
+assert.equal(g.treasury,treasury);assert.equal(g.cash[1],cash)
+assert(act('예산',737,2));assert(g.receipts[1].ok)
+assert.equal(g.cash[1],cash+737);assert.equal(g.treasury,treasury-737);assert(!act('예산',123))
+console.log('Department isolation, concurrent operations, reports, requests passed')
