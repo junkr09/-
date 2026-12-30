@@ -39,7 +39,19 @@ const mock={style:{},value:0,getContext:()=>ctx}
 const doc={querySelectorAll:()=>[],getElementById:()=>mock,createElement:()=>mock}
 Function('document','window','setInterval',scripts[0][1]+scripts[1][1]+`
 g=world(1)
-for(r=0;r<7;r++)for(tab=0;tab<5;tab++)render()
+for(r=0;r<7;r++){
+ for(tab=0;tab<5;tab++)render()
+ tab=0
+ for(dept=-1;dept<=10;dept++){const html=hub();if(!html||html.includes('undefined'))throw Error(r+' '+dept)}
+ dept=-1
+}
+for(let seed=0;seed<35;seed++){
+ g=world(78341*seed)
+ const {grid,points}=geometry(g)
+ if(g.nations.length<52||g.nations.length>68||g.land.length!==1||new Set(g.nations.map(n=>n.name)).size!==g.nations.length||g.nations.filter(n=>n.type===2).length!==1)throw Error('world')
+ if(points.some(([x,y],i)=>grid[y*W+x]!==i))throw Error('capital '+seed)
+}
+console.log('All offices, departments, 35 maps passed')
 `).call(null,doc,{onkeydown:null},noop)
 g=world(72,3);g.humans=[1];g.cash[1]=10000
 assert(action(g,1,'고용'));assert(action(g,1,'고용'));assert.equal(g.roster[1].length,3)
@@ -54,6 +66,10 @@ assert.deepEqual(g.battle.op.ids,[1])
 g=world(1);g.humans=[0]
 assert(action(g,0,'처리',3));assert(!action(g,0,'처리',0));assert(action(g,0,'이행'))
 assert(action(g,0,'정책',1));assert(!action(g,0,'정책',1))
+assert.equal(g.land.length,1)
+assert(!action(g,0,'소환',1))
+g.day=180;g.nations[9].relation=100;g.treasury=10000
+assert(action(g,0,'합병',9));assert.equal(g.land.length,2);assert.equal(g.land[1].id,9)
 assert(action(g,0,'소환',1));assert(!action(g,0,'소환',1))
 assert(action(g,0,'작위',1))
 assert(!action(g,0,'합병',1))
