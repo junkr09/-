@@ -104,3 +104,57 @@ assert.equal(g.treasury,treasury);assert.equal(g.cash[1],cash)
 assert(act('예산',737,2));assert(g.receipts[1].ok)
 assert.equal(g.cash[1],cash+737);assert.equal(g.treasury,treasury-737);assert(!act('예산',123))
 console.log('Department isolation, concurrent operations, reports, requests passed')
+g=world(5,3);g.humans=[1];g.cash[1]=10000
+for(const i of [10,10,3])assert(act('모집',i))
+assert.deepEqual(g.forces.slice(2).map(f=>f.name),['제1 기마부대','제2 기마부대','제1 궁병부대'])
+assert(!act('통합',2,4))
+assert(act('분할',2,40));assert.equal(g.forces[5].name,'제3 기마부대')
+assert(act('전쟁',1));assert(act('편성',5));assert(act('출정',1))
+assert(!act('통합',2,5));assert(act('통합',2,3))
+assert.deepEqual(g.battle.ops[0].ids,[4])
+g.paused=false
+tick(g);tick(g);assert(g.battle.raid)
+assert(act('편성',0));assert(act('출정',5))
+for(let t=0;t<6;t++)tick(g)
+assert.equal(g.archive[0].k,5)
+assert(g.archive[0].win);assert(g.archive[0].analysis.includes('증원군'))
+assert(act('후퇴'));assert(act('통합',2,4));assert.equal(g.forces[2].size,160+40-g.archive[1].lost)
+let deaths=0,flanks=0,defended=0,ignored=0
+for(let seed=1;seed<=100;seed++){
+ g=world(seed*19873,3);g.humans=[1];g.paused=false
+ assert(act('모집',10));assert(act('전쟁',1));assert(act('지휘',0))
+ assert(act('편성',0));assert(act('편성',2));assert(act('출정',3))
+ for(let t=0;t<8;t++)tick(g)
+ const battle=g.archive.find(v=>v.k===3),raid=g.archive.find(v=>v.k===5)
+ assert(raid&&battle&&battle.analysis&&raid.analysis)
+ if(battle.dead){deaths++;assert.equal(g.roster[1].length,0);assert(!act('지휘',0))}
+ if(battle.flank){flanks++;assert(battle.analysis.includes('기병'))}
+ ignored+=+!raid.win
+ for(const x of g.archive){assert.equal(x.rows.reduce((s,a)=>s+a.lost,0),x.lost);assert.equal(x.rows.reduce((s,a)=>s+a.count,0),x.before)}
+ g=world(seed*19873,3);g.humans=[1];g.paused=false
+ act('전쟁',1);tick(g);tick(g);act('편성',0);act('출정',5)
+ for(let t=0;t<6;t++)tick(g)
+ defended+=+g.archive[0].win
+}
+assert(flanks>0&&deaths>0&&defended>100-ignored)
+console.log({deaths,flanks,defended,ignored})
+Function('document','window','setInterval','assert',scripts[0][1]+scripts[1][1]+`
+g=world(15,3);r=1;g.humans=[1];g.paused=false
+for(const a of [['모집',10],['전쟁',1],['편성',2],['지휘',0],['출정',1]])assert(action(g,1,...a))
+folder=11;generalDept=2;tab=4;view=3
+for(let i=0;i<8;i++){
+ tick(g)
+ const text=panel()
+ assert(text.includes('기마병')&&text.includes('군사 인사부'))
+ if(i===2)assert(text.includes('방어 요청'))
+ assert(!text.includes('undefined'))
+}
+render()
+for(const entry of g.archive){
+ const html=details4(entry)
+ assert(html.includes(entry.dead?'전사':'생존')&&html.includes(entry.analysis))
+}
+assert(relationTone(10)!==relationTone(90))
+assert(relationTone(10)!==relationTone(30))
+console.log('Map, personnel tree and reports passed')
+`).call(null,doc,{},noop,assert)
