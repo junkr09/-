@@ -178,7 +178,7 @@ function resolveBattle(g,op){
  const intel=n.intel>op.start,ambush=k===0&&rand(g,100)<(intel?10:35)
  const readiness=g.supplies
  const power=army.reduce((s,f)=>s+f.size*(1+(f.drill||0)*.04+f.unit*.035+(k===1&&[6,10].includes(f.unit)?.45:0)+(k>=3&&f.unit===7?.35:0)),0)*(.218+.018*g.tech[1])*(1+leader.grade*.05)*(.6+readiness*.005)*(ambush?.67:1)
- const enemyCount=Math.round(n.power*[.36,.39,.085,.82,1][k]*(1-.13*b.done.length)*(.84+rand(g,33)/100)/.22)
+ const enemyCount=Math.round(n.power*[.26,.16,.064,.82,1][k]*(1-.13*b.done.length)*(.84+rand(g,33)/100)/.22)
  const enemy=enemyCount*.22,win=power>=enemy,loss=(win?4:13)+rand(g,6)+(ambush?6:0)
  const rows=army.map(f=>{
  const count=f.size
