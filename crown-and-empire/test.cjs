@@ -204,3 +204,60 @@ g=world(4);for(r=0;r<=1;r++){
 }
 console.log('Royal initiatives, army duties, recall, save and UI passed')
 `).call(null,doc,{},noop,assert)
+{
+ let m=world(37);m.humans=[1];m.cash[1]=10000
+ const army=m.forces[0].size
+ for(let cycle=0;cycle<100;cycle++){
+ for(const i of [0,1]){
+ const initial=m.forces[i].size
+ assert(action(m,1,'분할',i,40))
+ assert.equal(m.forces.length,3)
+ assert.equal(m.forces[2].seq,2)
+ assert.equal(m.forces[2].name,m.forces[i].name.replace('제1','제2'))
+ assert.equal(m.forces[2].size+m.forces[i].size,initial)
+ assert(cycle%2?action(m,1,'통합',2,i):action(m,1,'통합',i,2))
+ assert.equal(m.forces[i].size,initial)
+ assert.equal(m.forces.length,2)
+ m=JSON.parse(JSON.stringify(m))
+ }
+ }
+ assert(action(m,1,'모집',10,0,'청룡'))
+ assert(action(m,1,'분할',2,50))
+ assert(action(m,1,'분할',2,20))
+ assert(action(m,1,'파견',1,4))
+ assert(action(m,1,'통합',2,3))
+ assert.equal(m.civic.duties[0].force,3)
+ assert.equal(m.forces[3].name,'제3 기마부대')
+ assert(action(m,1,'분할',2,10))
+ assert.equal(m.forces[4].name,'제2 기마부대')
+ assert.equal(m.forces[2].name,'제1 기마부대 · 청룡')
+ assert(action(m,1,'통합',4,2))
+ delete m.numbering7
+ for(const f of m.forces){delete f.seq;delete f.alias}
+ m.forces[3].name='제17 기마부대';m.counters[10]=17
+ assert(action(m,1,'분할',2,5))
+ assert.equal(m.forces[3].name,'제2 기마부대')
+ assert.equal(m.forces[2].name,'제1 기마부대 · 청룡')
+ assert.equal(m.civic.duties[0].name,m.forces[3].name)
+ assert.equal(m.forces[4].name,'제3 기마부대')
+ assert.equal(m.forces[0].size,army)
+ console.log('200 split/merge cycles, numbering gaps, legacy saves and duty indices passed')
+}
+Function('document','window','setInterval','assert','innerWidth','localStorage','setTimeout',scripts[0][1]+scripts[1][1]+`
+g=world(7);r=1;g.humans=[1];dept=11;tab=0
+mockSetup()
+function mockSetup(){document.getElementById('side').scrollIntoView=()=>{}}
+assert(panel().includes('육군 임무')&&!panel().includes('왕도 순찰'))
+browseDuty(0);assert(panel().includes('왕도 순찰')&&!panel().includes('연안 초계'))
+browseDuty(1);assert(!panel().includes('왕도 순찰')&&panel().includes('연안 초계'))
+jump6(0,2,true);doIt('파견',2,1);browseDuty(2);assert(panel().includes('연안 초계'))
+g.paused=false;for(let i=0;i<4;i++)tick(g)
+browseDuty(3);assert(panel().includes('후속 결정'))
+go(4);section4(1);folder=1
+assert(!panel().includes('분할 인원'))
+editForce=0;assert.equal(panel().split('분할 인원').length,2)
+doIt('분할',0,70);assert(!panel().includes('분할 인원'))
+editForce=2;assert.equal(panel().split('분할 인원').length,2)
+doIt('통합',2,0);assert(!panel().includes('제2 검병부대'))
+console.log('Mission tree and single editor passed')
+`).call(null,doc,{},noop,assert,390,{},noop)
